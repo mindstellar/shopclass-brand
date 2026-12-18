@@ -1,0 +1,17 @@
+<h4>PHP</h4>
+<pre><code><span class="kw">function</span> <span class="fn">title</span><span class="punct">(</span><span class="data-type">array</span> <span class="var">$ad</span><span class="punct">):</span> <span class="data-type">string</span>
+{
+<mark>    <span class="kw">return</span> <span class="fn">trim</span>(<span class="var">$ad</span>[<span class="str">'title'</span>]);</mark>
+}</code></pre>
+<h4>Bash</h4>
+<pre><code><span class="comment"># Find bike listings</span>
+<span class="fn">curl</span> <span class="str">"<span class="var">$API</span>/listings?q=bike"</span> \
+  -H <span class="str">"Authorization: Bearer <span class="var">$KEY</span>"</span></code></pre>
+<h4>JSON</h4>
+<pre><code>{
+  <span class="kw">"title"</span>: <span class="str">"Mountain bike"</span>,
+  <span class="kw">"price"</span>: <span class="num">18500</span>
+}</code></pre>
+<h4>Diff</h4>
+<pre><code><span class="removed">-  "price": 18500</span>
+<span class="added">+  "price": 17000</span></code></pre>

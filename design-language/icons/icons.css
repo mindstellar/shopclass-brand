@@ -1,0 +1,29 @@
+/* ShopClass icons. Markup: <svg class="icon"><use href="sprite.svg#sign-shop"/></svg>
+   .icon         two-tone: navy lines, teal accent and body, off-white details, coral dot
+   .icon.mono    one colour: the text colour; bodies keep their outline, details stay as lines and dots
+   .icon.invert  two-tone on navy: off-white lines, navy details
+   .icon.spot    a story drawing (spot-*), on its 168 x 128 grid
+   Dark mode (html[data-theme="dark"], or the system setting when no data-theme is set):
+   two-tone turns to off-white lines, teal body, navy details; mono stays the text colour. */
+.icon {
+  width: 1.5em; height: 1.5em; flex: none; vertical-align: -.35em;
+  color: #0F2742;
+  --icon-body: #12A6A0; --icon-detail: #F7F5F1; --icon-detail-line: #F7F5F1;
+  --icon-accent: #12A6A0; --icon-dot: #FF6B4A; --icon-halo: #F7F5F1;
+}
+.icon.mono {
+  color: inherit;
+  --icon-body: none; --icon-detail: none; --icon-detail-line: currentColor;
+  --icon-accent: currentColor; --icon-dot: none; --icon-halo: none;
+}
+.icon.invert { color: #F7F5F1; --icon-detail: #0F2742; --icon-detail-line: #0F2742; --icon-halo: #0F2742; }
+.icon.sign { width: 3em; height: 3em; }
+.icon.spot { width: 7em; height: auto; aspect-ratio: 168 / 128; }
+:root[data-theme="dark"] .icon:not(.mono, .invert) {
+  color: #F7F5F1; --icon-detail: #0F2742; --icon-detail-line: #0F2742; --icon-halo: #0A1C31;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .icon:not(.mono, .invert) {
+    color: #F7F5F1; --icon-detail: #0F2742; --icon-detail-line: #0F2742; --icon-halo: #0A1C31;
+  }
+}

@@ -125,6 +125,26 @@ body = f'''<g transform="translate(0 8) scale(0.75)">
 {text("class", x2 + shop_w2, base2, ts2, NAVY)}'''
 svg("shopclass-logo-compact-mono.svg", f"0 0 {round(total2 + 3)} 88", body)
 
+# ---------------------------------------------------------------- dark variants (for navy or darker grounds)
+def dark_mark(uid):
+    return mark(OFFWHITE, (OFFWHITE, TEAL, TEAL), OFFWHITE, OFFWHITE, TEAL, TEAL, uid)
+
+svg("shopclass-icon-dark.svg", "0 0 96 96", dark_mark("id"))
+
+body = f'''<g transform="translate(0 12)">
+{dark_mark("ld")}
+</g>
+{text("shop", x0, baseline, ts, OFFWHITE)}
+{text("class", x0 + shop_w, baseline, ts, TEAL)}'''
+svg("shopclass-logo-dark.svg", f"0 0 {round(total + 4)} 120", body)
+
+body = f'''<g transform="translate(0 8) scale(0.75)">
+{dark_mark("cd")}
+</g>
+{text("shop", x2, base2, ts2, OFFWHITE)}
+{text("class", x2 + shop_w2, base2, ts2, TEAL)}'''
+svg("shopclass-logo-compact-dark.svg", f"0 0 {round(total2 + 3)} 88", body)
+
 # ---------------------------------------------------------------- board 1920x1080
 E = []
 E.append(f'<rect width="1920" height="1080" fill="{OFFWHITE}"/>')

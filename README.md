@@ -11,6 +11,9 @@ Brand identity assets for **ShopClass**, open-source classifieds by
   favicon set with web manifest, and the brand-guidelines board. All pure SVG
   with text converted to outlines; see [`brand/README.md`](brand/README.md)
   for the full file list, palette, and usage snippets.
+- [`design-language/`](design-language): the design language: colour, type, space,
+  shapes, icons, motion, components and voice, with CSS tokens and an icon pack. Open
+  [`design-language/index.html`](design-language/index.html) to see it live.
 - [`tools/`](tools): Python scripts that generate the SVGs, so assets can be
   rebuilt or tweaked from source.
 
@@ -31,6 +34,8 @@ Brand identity assets for **ShopClass**, open-source classifieds by
   modify the logos or create derivative marks. The "ShopClass" name and logo
   identify the ShopClass project and shouldn't be used to imply endorsement.
 - **Build tooling** (`tools/`): [MIT](tools/LICENSE).
+- **Design language** (`design-language/`): [MIT](design-language/LICENSE), except the
+  logo and mark, which stay CC BY-ND.
 - Typography outlines embedded in the SVGs derive from
   [Manrope](https://github.com/sharanda/manrope) and
   [Inter](https://github.com/rsms/inter), both licensed under the

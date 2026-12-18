@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopClass design language</title>
+<link rel="icon" href="../brand/shopclass-icon.svg">
+<link rel="preload" href="assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  (() => {
+    const key = 'shopclass.theme';
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    const stored = () => {
+      try { const v = localStorage.getItem(key); return v === 'light' || v === 'dark' ? v : null; } catch { return null; }
+    };
+    function apply() {
+      const choice = stored();
+      const sys = dark.matches ? 'dark' : 'light';
+      const effective = choice ?? sys;
+      document.documentElement.dataset.theme = effective;
+      const btn = document.querySelector('.theme');
+      if (!btn) return;
+      const opposite = sys === 'dark' ? 'light' : 'dark';
+      const next = choice === null ? opposite : choice === opposite ? sys : 'system';
+      btn.dataset.effective = effective;
+      btn.dataset.choice = choice ?? 'system';
+      btn.setAttribute('aria-label', `Theme: ${choice ?? `system (${effective})`}. Switch to ${next}`);
+    }
+    apply();
+    dark.addEventListener('change', apply);
+    addEventListener('storage', e => { if (e.key === key || e.key === null) apply(); });
+    addEventListener('DOMContentLoaded', () => {
+      apply();
+      document.querySelector('.theme').addEventListener('click', () => {
+        // Same order as the site: from system, the first click always shows a change.
+        const choice = stored();
+        const sys = dark.matches ? 'dark' : 'light';
+        const opposite = sys === 'dark' ? 'light' : 'dark';
+        try {
+          if (choice === null) localStorage.setItem(key, opposite);
+          else if (choice === opposite) localStorage.setItem(key, sys);
+          else localStorage.removeItem(key);
+        } catch {}
+        apply();
+      });
+    });
+  })();
+</script>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="icons/icons.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 400 var(--text-md)/var(--leading-ui) var(--font-body); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; margin: 0; text-wrap: balance; }
+  h1 { font-size: var(--head-xl); line-height: var(--leading-display); letter-spacing: var(--track-display); }
+  h2 { font-size: var(--head-lg); line-height: var(--leading-head); letter-spacing: var(--track-head); }
+  h3 { font-size: var(--head-sm); line-height: var(--leading-title); letter-spacing: var(--track-title); }
+  p { margin: 0; }
+  a { color: var(--ink); text-decoration: underline var(--stroke) var(--accent); text-underline-offset: .22em; }
+  a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  code { font-family: var(--font-code); font-size: .9em; }
+  .wrap { width: var(--page); margin-inline: auto; }
+  .lead { font-size: var(--text-lg); line-height: var(--leading-read); color: var(--ink-soft); max-width: 60ch; }
+  .note { font-size: var(--text-sm); color: var(--ink-soft); }
+
+  /* masthead */
+  .project-links { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-2); }
+  .project-links a { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: 600; }
+  .project-links .icon { font-size: var(--text-xs); }
+  .mast { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ground) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  .mast .wrap { display: flex; align-items: center; gap: var(--space-5); min-height: 68px; }
+  .mast img { height: 30px; display: block; padding-block: var(--space-2); box-sizing: content-box; }
+  .mast .logo-dark { display: none; }
+  [data-theme="dark"] .mast .logo-light { display: none; }
+  [data-theme="dark"] .mast .logo-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .mast .logo-light { display: none; }
+    :root:not([data-theme]) .mast .logo-dark { display: block; }
+  }
+  .theme { position: relative; display: inline-grid; place-items: center; width: var(--space-7); height: var(--space-7); padding: 0; border: 0; border-radius: var(--radius-lg); background: none; color: var(--ink); cursor: pointer; }
+  .theme:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .theme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .theme span { display: none; line-height: 0; }
+  .theme .icon { width: var(--space-5); height: var(--space-5); }
+  .theme[data-effective="light"] .sun, .theme[data-effective="dark"] .moon { display: block; }
+  .theme[data-choice="system"]::after { content: ""; position: absolute; inset: auto var(--space-2) var(--space-2) auto; width: var(--space-2); height: var(--space-2); border-radius: 50%; background: currentColor; opacity: .55; }
+  @media (scripting: none) { .theme { display: none; } }
+  .mast b { font: 600 var(--text-sm)/1 var(--font-body); color: var(--ink-soft); padding-left: var(--space-5); border-left: 1px solid var(--rule); }
+  .mast nav { margin-left: auto; display: flex; gap: var(--space-4); }
+  .mast nav a { font-weight: 600; font-size: var(--text-sm); text-decoration: none; }
+  .mast nav a:hover { text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
+
+  /* opening */
+  .open { padding: var(--section) 0 calc(var(--section) * .8); display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--space-8); align-items: center; }
+  .open h1 { max-width: 11ch; }
+  .open h1 i { font-style: normal; color: var(--accent-text); }
+  .open .lead { margin-top: var(--space-5); }
+  .four { position: relative; background: var(--dark); border-radius: var(--radius-xl); padding: calc(clamp(19px, 2.5vw, 42px) + var(--space-6)) var(--space-6) var(--space-6); display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); overflow: hidden; }
+  .four .sc-awning span { background: var(--on-dark); }
+  .four .sc-awning span:nth-child(odd) { background: var(--accent); }
+  .four figure { margin: 0; background: var(--sc-navy-raised); border-radius: var(--radius-lg); padding: var(--space-5) var(--space-4) var(--space-4); color: var(--on-dark); }
+  [data-theme="dark"] .four figure, [data-theme="dark"] .curve { background: var(--surface); }
+  .four figure svg { font-size: 22px; }
+  .four figcaption { margin-top: var(--space-3); font: 800 var(--head-sm)/1.1 var(--font-display); letter-spacing: -.02em; }
+  .four figcaption span { display: block; margin-top: var(--space-1); font: 400 var(--text-sm)/1.4 var(--font-body); letter-spacing: 0; color: var(--on-dark-soft); }
+
+  /* sections */
+  section { padding: var(--section) 0; scroll-margin-top: var(--space-9); }
+  section.band { background: var(--surface); }
+  section.dark { background: var(--dark); color: var(--on-dark); }
+  section.dark .lead, section.dark .note { color: var(--on-dark-soft); }
+  section.dark a { color: var(--on-dark); }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5) var(--space-8); align-items: end; margin-bottom: var(--space-7); }
+  .head h2 { max-width: 14ch; }
+  .rule-list { margin: var(--space-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+  .rule-list li { display: flex; gap: var(--space-2); align-items: baseline; }
+  .rule-list svg { font-size: 15px; flex: none; transform: translateY(2px); }
+
+  /* colour */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); }
+  .swatch { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft); }
+  .swatch .chip { height: 96px; }
+  .swatch .chip { border-bottom: 1px solid var(--rule); }
+  .swatch div:last-child { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .swatch b { display: block; font: 800 17px/1.2 var(--font-display); letter-spacing: -.02em; }
+  .swatch code { color: var(--ink-soft); font-size: 13px; }
+  .swatch p { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-soft); }
+  .swatches.small { grid-template-columns: repeat(5, 1fr); margin-top: var(--space-4); }
+  .swatches.small .chip { height: 44px; }
+  .share { margin-top: var(--space-7); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: start; }
+  .bar { display: flex; height: 56px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--rule); }
+  .bar span { display: grid; place-items: center; font: 600 var(--text-sm) var(--font-body); }
+  .pairs { display: grid; gap: var(--space-2); }
+  .pair { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-weight: 600; box-shadow: inset 0 0 0 1px var(--rule); }
+  .pair em { margin-left: auto; font: 500 var(--text-sm) var(--font-body); font-style: normal; display: flex; align-items: center; gap: 6px; }
+  .pair.fail em::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); }
+
+  /* type */
+  .type { display: grid; gap: 0; }
+  .type > div { display: grid; grid-template-columns: 180px 1fr; gap: var(--space-6); padding: var(--space-5) 0; border-top: 1px solid var(--rule); align-items: baseline; }
+  .type dt { font-size: var(--text-sm); color: var(--ink-soft); }
+  .type dt b { display: block; color: var(--ink); font-weight: 600; }
+  .type dd { margin: 0; }
+  .s-xl { font: 800 var(--head-xl)/var(--leading-display) var(--font-display); letter-spacing: var(--track-display); }
+  .s-lg { font: 800 var(--head-lg)/var(--leading-head) var(--font-display); letter-spacing: var(--track-head); }
+  .s-md { font: 800 var(--head-md)/var(--leading-head) var(--font-display); letter-spacing: var(--track-head); }
+  .s-sm { font: 800 var(--head-sm)/var(--leading-title) var(--font-display); letter-spacing: var(--track-title); }
+  .s-read { font-size: var(--text-lg); line-height: var(--leading-read); max-width: var(--measure); color: var(--ink-soft); }
+  .s-ui { font: 600 var(--text-md)/var(--leading-ui) var(--font-body); letter-spacing: var(--track-ui); }
+  .s-label { font: 500 var(--text-sm)/1.4 var(--font-body); }
+  .s-cap { font: 400 var(--text-xs)/1.4 var(--font-body); color: var(--ink-soft); }
+  .s-code { font: 400 15px/1.6 var(--font-code); }
+
+  /* space */
+  .space { display: grid; gap: var(--space-2); }
+  .space div { display: grid; grid-template-columns: 110px 60px 1fr; align-items: center; gap: var(--space-4); font-size: var(--text-sm); }
+  .space i { display: block; height: 16px; background: var(--accent); border-radius: 3px; }
+  .space code { color: var(--ink-soft); }
+  .radii { display: flex; gap: var(--space-5); flex-wrap: wrap; margin-top: var(--space-7); }
+  .radii figure { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); }
+  .radii span { display: block; width: 84px; height: 84px; background: var(--surface); border: 2px solid var(--ink); margin-bottom: var(--space-2); }
+
+  /* shapes */
+  .shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+  .shape { background: var(--ground); border-radius: var(--radius-xl); padding: var(--space-5); display: grid; grid-template-rows: 170px auto; gap: var(--space-4); }
+  .shape .stage { position: relative; border-radius: var(--radius-lg); overflow: hidden; display: grid; place-items: center; }
+  .shape h3 { margin-bottom: var(--space-1); }
+  .shape p { font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.5; }
+  .awning-demo { background: var(--dark); }
+  .awning-demo .sc-awning { height: 40px; }
+  .awning-demo .sc-awning span { background: var(--on-dark); }
+  .awning-demo .sc-awning span:nth-child(odd) { background: var(--accent); }
+  .awning-demo .shot { position: absolute; inset: 52px 14px 14px; background: var(--surface); border-radius: 10px; }
+  .edge-demo { background: var(--wash); place-items: stretch !important; align-content: start; grid-template-rows: 70px 26px; }
+  .edge-demo .top { height: 70px; background: var(--dark); }
+  .edge-demo .sc-edge { --edge: var(--dark); }
+  .cap-demo { background: var(--surface); grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; place-items: stretch !important; }
+  .cap-demo div { background: var(--ground); border-radius: 8px; padding: 12px 10px; font: 600 12px var(--font-body); --cap-color: var(--accent); }
+  .cap-demo div:nth-child(2) { --cap-color: var(--ink); }
+  .cap-demo div:nth-child(3) { --cap-color: var(--sc-mist); }
+  .tag { position: relative; display: inline-grid; place-items: center; background: var(--ink); color: var(--ground); font: 800 54px/1 var(--font-display); letter-spacing: -.04em; padding: 18px 34px 18px 54px; clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%); border-radius: 0 14px 14px 0; }
+  .tag-wrap { position: relative; }
+  .tag-wrap::before { content: ""; position: absolute; left: -12px; top: 50%; width: 30px; height: 30px; border: 6px solid var(--accent); border-radius: 50%; translate: 0 -50%; z-index: 1; }
+  .tag-wrap::after { content: ""; position: absolute; left: 16px; top: 50%; width: 10px; height: 10px; background: var(--ground); border-radius: 50%; translate: 0 -50%; z-index: 2; }
+  .bubble-demo { background: var(--surface); gap: 8px; align-content: center; justify-items: start; padding: 18px; }
+  .bubble-demo p { padding: 12px 16px; background: var(--ground); font-size: var(--text-sm); }
+  .bubble-demo p.is-mine { justify-self: end; background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .pin-demo { background: var(--wash); }
+  .pin-demo svg { font-size: 34px; }
+
+  /* icons */
+  .icon-bar { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); align-items: center; }
+  .icon-bar button, .chips button { font: 600 var(--text-sm) var(--font-body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--rule); border-radius: var(--radius-pill); padding: 9px 16px; cursor: pointer; }
+  .icon-bar button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .icon-bar code { margin-left: auto; font-size: 14px; color: var(--ink-soft); }
+  .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-xl); background: var(--surface); transition: background var(--dur-s) var(--ease-out); }
+  .icon-grid figure { margin: 0; padding: var(--space-4) var(--space-1) var(--space-3); border-radius: var(--radius-md); text-align: center; font-size: 12px; color: var(--ink-soft); }
+  .icon-grid figure:hover { background: var(--wash); }
+  .icon-grid svg { display: block; margin: 0 auto var(--space-2); font-size: 22px; }
+  .icon-grid.signs svg { font-size: 16px; }
+  .icon-grid.is-dark { background: var(--dark); }
+  .icon-grid.is-dark figure { color: var(--on-dark-soft); }
+  .icon-grid.is-dark figure:hover { background: var(--sc-navy-raised); }
+  [data-theme="dark"] .icon-grid.is-dark { background: var(--surface); }
+  .icon-grid + h3 { margin-top: var(--space-7); }
+  .grid-rule { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); margin-top: var(--space-7); }
+  .grid-rule figure { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: var(--space-5); align-items: center; background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-5); }
+  .grid-rule .cell { aspect-ratio: 1; border-radius: var(--radius-md); background-color: var(--ground); background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); display: grid; place-items: center; }
+  .grid-rule .g24 { background-size: calc(100% / 24) calc(100% / 24); }
+  .grid-rule .g48 { background-size: calc(100% / 12) calc(100% / 12); }
+  .grid-rule .cell svg { width: 100%; height: 100%; }
+  .grid-rule p { font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.5; }
+
+  /* motion */
+  .curves { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+  .curve { background: var(--sc-navy-raised); border-radius: var(--radius-xl); padding: var(--space-5); }
+  .curve svg.plot { width: 100%; height: 130px; display: block; overflow: visible; }
+  .curve h3 { margin-top: var(--space-4); }
+  .curve code { color: var(--on-dark-soft); font-size: 13px; }
+  .curve p { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--on-dark-soft); }
+  .track { margin-top: var(--space-4); height: 34px; border-radius: var(--radius-pill); background: var(--sc-navy-deep); position: relative; }
+  .track i { position: absolute; left: 5px; top: 5px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); }
+  .run { margin-top: var(--space-6); }
+  .durs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-top: var(--space-6); }
+  .durs div { border-top: var(--cap) solid var(--accent); padding-top: var(--space-3); }
+  .durs b { display: block; font: 800 var(--head-sm)/1.1 var(--font-display); }
+  .durs span { font-size: var(--text-sm); color: var(--on-dark-soft); }
+
+  /* components */
+  .comp { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+  .card { background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-6); }
+  .card > h3 { margin-bottom: var(--space-5); }
+  .card.wide { grid-column: 1 / -1; }
+  .btns { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: var(--radius-lg); font: 600 var(--text-md)/1 var(--font-body); letter-spacing: var(--track-ui); text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: background var(--dur-s) var(--ease-out), color var(--dur-s) var(--ease-out); }
+  .btn svg { font-size: 15px; }
+  .btn.primary { background: var(--ink); color: var(--ground); }
+  .btn.primary:hover { background: var(--accent); color: var(--on-accent); }
+  .btn.accent { background: var(--accent); color: var(--on-accent); }
+  .btn.accent:hover { background: var(--ink); color: var(--ground); }
+  .btn.quiet { border-color: var(--rule); color: var(--ink); background: var(--surface); }
+  .btn.quiet:hover { border-color: var(--accent); background: var(--wash); }
+  .btn:disabled { background: var(--rule); color: var(--ink-soft); cursor: not-allowed; }
+  .links { display: grid; gap: var(--space-3); margin-top: var(--space-6); font-weight: 600; }
+  .links a { display: inline-flex; align-items: center; gap: 7px; width: fit-content; }
+  .links svg { font-size: 15px; }
+  .frame { position: relative; background: var(--dark); border-radius: var(--radius-xl); padding: calc(clamp(19px, 2.5vw, 42px) + 14px) 14px 0; overflow: hidden; }
+  .frame .sc-awning span { background: var(--on-dark); }
+  .frame .sc-awning span:nth-child(odd) { background: var(--accent); }
+  .frame img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .frame button { display: flex; margin: 0 auto; align-items: center; gap: 8px; background: none; border: 0; color: var(--on-dark); font: 600 var(--text-sm) var(--font-body); padding: 14px; cursor: zoom-in; }
+  .chart { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .chart caption { text-align: left; font-size: var(--text-sm); color: var(--ink-soft); margin-bottom: var(--space-2); }
+  .chart th[scope=rowgroup] { text-align: left; font: 800 16px/1.2 var(--font-display); padding: var(--space-4) 0 6px; box-shadow: inset 0 var(--cap) 0 var(--accent); }
+  .chart th[scope=row] { text-align: left; font-weight: 600; font-size: var(--text-sm); white-space: nowrap; width: 9.5em; padding: 4px 12px 4px 0; }
+  .chart small { color: var(--ink-soft); font-size: 12px; font-weight: 500; }
+  .chart td { padding: 4px 0; }
+  .chart td div { display: flex; align-items: center; gap: 10px; }
+  .chart .b { display: block; height: 10px; border-radius: 5px; width: calc(var(--v) / 8.5 * (100% - 4em)); background: var(--sc-mist); }
+  .chart .sc .b { background: var(--ink); }
+  .chart .os .b { background: var(--accent); }
+  .chart td b { font-size: var(--text-sm); }
+  .codeface { color-scheme: dark; background: var(--code-bg); color: var(--code-text); border-radius: var(--radius-xl); padding: var(--space-5); }
+  .codeface .kind { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--on-dark-soft); }
+  .codeface .kind a { margin-left: auto; color: var(--accent); text-decoration-color: currentColor; }
+  .codeface .hook { display: inline-block; margin-top: var(--space-2); font: 700 22px var(--font-code); color: var(--on-dark); text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
+  .codeface pre { margin: var(--space-4) 0; padding: var(--space-3) 0; font: var(--text-sm)/var(--leading-read) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .codeface pre span { display: grid; grid-template-columns: 3ch 1fr; padding-inline: var(--space-2); }
+  .codeface pre i { font-style: normal; color: var(--code-comment); }
+  .codeface pre .hot { background: var(--code-mark-bg); }
+  .codeface .file { font: var(--text-sm) var(--font-code); color: var(--code-comment); overflow-wrap: anywhere; }
+  .chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .feature { display: grid; grid-template-columns: .9fr 1.1fr; gap: var(--space-7); align-items: center; }
+  .feature > *, .comp > * { min-width: 0; }
+  .feature h3 { font-size: var(--head-md); line-height: var(--leading-head); letter-spacing: var(--track-head); margin: var(--space-4) 0 var(--space-3); }
+  .feature p { font-size: var(--text-lg); line-height: var(--leading-read); color: var(--ink-soft); }
+
+  /* Code */
+  .samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--measure-short)), 1fr)); gap: var(--space-5); }
+  .sample { min-width: 0; padding: var(--space-5); border: var(--stroke) solid var(--rule); border-radius: var(--radius-xl); background: var(--code-bg); color: var(--code-text); }
+  .sample.light-box { color-scheme: light; }
+  .sample.dark-box { color-scheme: dark; }
+  .sample h4 { margin-top: var(--space-5); font-size: var(--text-sm); color: var(--code-keyword); }
+  .sample pre { margin: var(--space-2) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .sample code { font: var(--text-sm)/var(--leading-read) var(--font-code); }
+  .sample .kw { color: var(--code-keyword); }
+  .sample .str { color: var(--code-string); }
+  .sample .num { color: var(--code-number); }
+  .sample .fn { color: var(--code-function); }
+  .sample .data-type { color: var(--code-type); }
+  .sample .var { color: var(--code-variable); }
+  .sample .punct { color: var(--code-punct); }
+  .sample .comment { color: var(--code-comment); }
+  .sample mark, .sample .added, .sample .removed { display: inline-block; width: 100%; white-space: pre-wrap; }
+  .sample mark { background: var(--code-mark-bg); color: inherit; }
+  .sample .added { background: var(--code-added-bg); color: var(--code-added); }
+  .sample .removed { background: var(--code-removed-bg); color: var(--code-removed); }
+
+  /* voice */
+  .voice { display: grid; gap: var(--space-3); }
+  .voice div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .voice p { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); font-size: var(--text-md); line-height: 1.5; display: flex; gap: var(--space-3); align-items: flex-start; }
+  .voice p svg { flex: none; font-size: 15px; margin-top: 3px; }
+  .voice .no { background: var(--surface); color: var(--ink-soft); }
+  .voice .no s { text-decoration-color: var(--sc-mist); }
+  .voice .yes { background: var(--wash); color: var(--ink); font-weight: 500; }
+
+  .tokens { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  .tokens th, .tokens td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+  .tokens th[scope=row] { width: 34%; font-weight: 400; }
+  .tokens th code { display: block; font-weight: 600; }
+  .tokens th small { color: var(--ink-soft); font-size: var(--text-xs); overflow-wrap: anywhere; }
+  .tokens td:last-child { color: var(--ink-soft); width: 30%; }
+  .tokens .tk-group th { padding-top: var(--space-6); font: 800 var(--head-sm)/var(--leading-title) var(--font-display); text-transform: none; }
+  .tk-chip { display: block; width: 64px; height: 32px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--rule); }
+  .tk-bar { display: block; height: 12px; background: var(--accent); border-radius: var(--radius-pill); }
+  .tk-box { display: block; width: 64px; height: 44px; background: var(--wash); border: 1px solid var(--rule); }
+  .tk-lead { display: inline-block; background: var(--wash); }
+  .tk-move { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); animation: tk-move 1.6s var(--m) infinite alternate; }
+  .tk-move[style*="--ease"] { animation-duration: var(--dur-l); animation-timing-function: var(--m); }
+  .tk-move[style*="--dur"] { animation-duration: var(--m); animation-timing-function: var(--ease-in-out); }
+  .tokens td:has(.tk-move) { container-type: inline-size; }
+  @keyframes tk-move { to { transform: translateX(min(160px, 75cqi)); } }
+  footer { padding: var(--space-7) 0; border-top: 1px solid var(--rule); font-size: var(--text-sm); color: var(--ink-soft); }
+  footer .wrap { display: flex; gap: var(--space-5); justify-content: space-between; flex-wrap: wrap; }
+
+  @media (max-width: 1300px) {
+    .mast .wrap { flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding-top: var(--space-2); }
+    .mast nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; padding-block: var(--space-2) var(--space-3); }
+    .theme { margin-left: auto; }
+    section { scroll-margin-top: calc(var(--space-9) + var(--space-4)); }
+  }
+  @media (max-width: 850px) {
+    .open, .head, .share, .comp, .feature, .grid-rule { grid-template-columns: 1fr; }
+    .swatches { grid-template-columns: repeat(2, 1fr); }
+    .swatches.small { grid-template-columns: repeat(3, 1fr); }
+    .shapes, .curves { grid-template-columns: 1fr; }
+    .durs { grid-template-columns: repeat(2, 1fr); }
+    .type > div { grid-template-columns: 1fr; gap: var(--space-2); }
+    .mast b { display: none; }
+    .voice div { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .mast nav { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: var(--space-2) var(--space-1); }
+    section { scroll-margin-top: calc(var(--space-9) + var(--space-6)); }
+  }
+  @media (max-width: 480px) {
+    .space div { grid-template-columns: var(--space-9) var(--space-7) 1fr; gap: var(--space-2); }
+    .card, .codeface, .sample { padding: var(--space-4); }
+    .tokens th code { overflow-wrap: anywhere; }
+    .grid-rule figure { grid-template-columns: 100px 1fr; }
+    .four { grid-template-columns: 1fr 1fr; padding-inline: var(--space-4); }
+  }
+  @media (max-width: 360px) {
+    .mast nav a, .project-links a { font-size: var(--text-xs); }
+  }
+  @media (prefers-reduced-motion: reduce) { .track i, .tk-move { animation: none !important; } }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<nav class="wrap project-links" aria-label="Project">
+  <a href="https://mindstellar.com/"><svg aria-hidden="true" class="icon mono"><use href="#line-arrow-left"/></svg>mindstellar.com</a>
+  <a href="https://github.com/mindstellar/shopclass-brand/tree/main/design-language">Brand on GitHub<svg aria-hidden="true" class="icon mono"><use href="#line-arrow-out"/></svg></a>
+</nav>
+<header class="mast">
+  <div class="wrap">
+    <img class="logo-light" src="../brand/shopclass-logo.svg" alt="ShopClass">
+    <img class="logo-dark" src="../brand/shopclass-logo-dark.svg" alt="ShopClass">
+    <b>Design language</b>
+    <nav aria-label="Sections"><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a><a href="#shapes">Shapes</a><a href="#icons">Icons</a><a href="#motion">Motion</a><a href="#parts">Components</a><a href="#code">Code</a><a href="#tokens">Tokens</a><a href="#voice">Voice</a></nav>
+    <button type="button" class="theme" aria-label="Theme: system. Switch to dark">
+      <span class="sun"><svg aria-hidden="true" class="icon mono"><use href="#line-sun"/></svg></span>
+      <span class="moon"><svg aria-hidden="true" class="icon mono"><use href="#line-moon"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<main>
+<div class="wrap open">
+  <div>
+    <h1>A shop you own, drawn in <i>four</i> shapes.</h1>
+    <p class="lead">Every part of ShopClass comes from the mark: the awning, the price tag, the map pin and the chat bubble. These pages set the colours, type, space, icons and motion that carry them, so the site, the themes and the docs look like one product.</p>
+  </div>
+  <div class="four" aria-label="The four parts of the mark">
+    <div class="sc-awning" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <figure><svg class="icon sign invert"><use href="#sign-shop"/></svg><figcaption>Awning<span>A shop of your own</span></figcaption></figure>
+    <figure><svg class="icon sign invert"><use href="#sign-tag"/></svg><figcaption>Tag<span>Selling and prices</span></figcaption></figure>
+    <figure><svg class="icon sign invert"><use href="#sign-pin"/></svg><figcaption>Pin<span>A real place</span></figcaption></figure>
+    <figure><svg class="icon sign invert"><use href="#sign-chat"/></svg><figcaption>Bubble<span>People talking</span></figcaption></figure>
+  </div>
+</div>
+
+<section class="band" id="colour">
+  <div class="wrap">
+    <div class="head">
+      <h2>Five colours, and coral is rare.</h2>
+      <p class="lead">Navy does the work, off-white gives room, teal marks what matters. Coral says "here" or "new", at most once on a screen.</p>
+    </div>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#0F2742"></div><div><b>Navy</b><code>#0F2742</code><p>Text, buttons, dark bands, outlines.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#12A6A0"></div><div><b>Teal</b><code>#12A6A0</code><p>Marks, icon bodies, underlines. Not body text.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#F7F5F1"></div><div><b>Off-white</b><code>#F7F5F1</code><p>The page ground. Text on navy.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#435466"></div><div><b>Slate</b><code>#435466</code><p>Secondary text, 7.2:1.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#FF6B4A"></div><div><b>Coral</b><code>#FF6B4A</code><p>One mark per view. Never text.</p></div></div>
+    </div>
+    <div class="swatches small">
+      <div class="swatch"><div class="chip" style="background:#0D716D"></div><div><b>Teal ink</b><code>#0D716D</code><p>Teal text on light.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#E3F3EF"></div><div><b>Teal wash</b><code>#E3F3EF</code><p>Bands, hover.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#0A1C31"></div><div><b>Deep navy</b><code>#0A1C31</code><p>Code face.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#D9DDDC"></div><div><b>Line</b><code>#D9DDDC</code><p>Rules, borders.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#91A3AA"></div><div><b>Mist</b><code>#91A3AA</code><p>Neutral data.</p></div></div>
+    </div>
+    <div class="share">
+      <div>
+        <h3>How much of each</h3>
+        <p class="note" style="margin:6px 0 14px">A page is mostly light. Navy anchors it, teal points.</p>
+        <div class="bar" role="img" aria-label="About 80 percent light, 15 percent navy, 4 percent teal, 1 percent coral">
+          <span style="flex:80;background:#F7F5F1;color:#0F2742">Off-white and white 80%</span>
+          <span style="flex:15;background:#0F2742;color:#F7F5F1">Navy 15%</span>
+          <span style="flex:4;background:#12A6A0"></span>
+          <span style="flex:1;background:#FF6B4A"></span>
+        </div>
+      </div>
+      <div>
+        <h3>Pairs</h3>
+        <div class="pairs" style="margin-top:14px">
+          <div class="pair" style="background:#F7F5F1;color:#0F2742;border:1px solid #D9DDDC">Navy on off-white <em>13.9:1</em></div>
+          <div class="pair" style="background:#0F2742;color:#F7F5F1">Off-white on navy <em>13.9:1</em></div>
+          <div class="pair" style="background:#12A6A0;color:#0F2742">Navy on teal <em>5.0:1</em></div>
+          <div class="pair fail" style="background:#12A6A0;color:#fff">White on teal <em style="color:#0F2742">3.0:1, not allowed</em></div>
+          <div class="pair fail" style="background:#F7F5F1;color:#12A6A0;border:1px solid #D9DDDC">Teal text on off-white <em style="color:#0F2742">2.8:1, use teal ink</em></div>
+        </div>
+        <h3 style="margin-top:24px">Pairs in dark mode</h3>
+        <p class="note" style="margin:6px 0 14px">Switch the page to dark at the top. These hold in both modes; <code>tools/contrast_check.py</code> checks every one.</p>
+        <div class="pairs">
+          <div class="pair" style="background:var(--ground);color:var(--ink);border:1px solid var(--rule)">Ink on the ground <em>13.9:1 light, 15.8:1 dark</em></div>
+          <div class="pair" style="background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule)">Soft ink on a card <em>7.8:1 both</em></div>
+          <div class="pair" style="background:var(--ground);color:var(--accent-text);border:1px solid var(--rule)">Teal words <em>5.4:1 light, 7.7:1 dark</em></div>
+          <div class="pair" style="background:var(--accent);color:var(--on-accent)">Text on teal is always navy <em>5.0:1</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="type">
+  <div class="wrap">
+    <div class="head">
+      <h2>Manrope speaks, Inter explains.</h2>
+      <p class="lead">Manrope at 800 for headings only. Inter for everything you read or press. A fixed set of sizes and four weights; every size on the site is a token below.</p>
+    </div>
+    <dl class="type">
+      <div><dt><b>Hero line</b>Manrope 800, 56 to 83</dt><dd style="font:800 var(--head-hero)/var(--leading-display) var(--font-display);letter-spacing:var(--track-hero)">Sell it nearby.</dd></div>
+      <div><dt><b>Display, h1</b>Manrope 800, 46 to 78</dt><dd style="font:800 var(--head-xl)/var(--leading-display) var(--font-display);letter-spacing:var(--track-display)">Self-hosted classifieds and online shops.</dd></div>
+      <div><dt><b>Post title</b>Manrope 800, 42 to 64</dt><dd style="font:800 var(--head-title)/var(--leading-display) var(--font-display);letter-spacing:var(--track-display)">How 7.0 got faster.</dd></div>
+      <div><dt><b>Section, h2</b>Manrope 800, 33 to 50</dt><dd style="font:800 var(--head-lg)/var(--leading-head) var(--font-display);letter-spacing:var(--track-head)">A listing form for each category.</dd></div>
+      <div><dt><b>Story title, h2 in a post</b>Manrope 800, 28 to 39</dt><dd style="font:800 var(--head-ml)/var(--leading-head) var(--font-display);letter-spacing:var(--track-head)">What changed in the cache.</dd></div>
+      <div><dt><b>h3</b>Manrope 800, 24 to 31</dt><dd style="font:800 var(--head-md)/var(--leading-head) var(--font-display);letter-spacing:var(--track-head)">Buyers and sellers can chat live.</dd></div>
+      <div><dt><b>Chapter title</b>Manrope 800, 22 to 28</dt><dd style="font:800 var(--head-ms)/var(--leading-title) var(--font-display);letter-spacing:var(--track-head)">See a sale, start to finish.</dd></div>
+      <div><dt><b>h4, card title</b>Manrope 800, 20 to 24</dt><dd style="font:800 var(--head-sm)/var(--leading-title) var(--font-display);letter-spacing:var(--track-title)">Paid listings and featured ads</dd></div>
+      <div><dt><b>Fixed titles</b>Manrope 800, 20, 23, 26</dt><dd style="font:800 var(--head-card)/var(--leading-title) var(--font-display);letter-spacing:var(--track-title)">Shipping zones</dd></div>
+      <div><dt><b>Hero lead</b>Inter 400, 17 to 20</dt><dd style="font-size:var(--text-lead);line-height:var(--leading-body);color:var(--ink-soft)">Classifieds and online shops on your own server.</dd></div>
+      <div><dt><b>Reading body</b>Inter 400, 17 to 19</dt><dd style="font-size:var(--text-lg);line-height:var(--leading-read);max-width:var(--measure);color:var(--ink-soft)">Each person has an inbox in their account. New messages appear without a reload. Buyers and sellers can see when the other person is typing.</dd></div>
+      <div><dt><b>Blog post</b>Inter 400, 18, ink-read</dt><dd style="font-size:var(--text-read);line-height:var(--leading-post);max-width:var(--measure);color:var(--ink-read)">A post reads in navy-raised, a shade softer than headings and darker than slate.</dd></div>
+      <div><dt><b>Card body</b>Inter 400, 16 to 18, or 17</dt><dd style="font-size:var(--text-card);line-height:var(--leading-body);color:var(--ink-soft)">Pick a card, pay, and the seller gets the order.</dd></div>
+      <div><dt><b>UI body, buttons</b>Inter 600, 16</dt><dd style="font:600 var(--text-md)/var(--leading-ui) var(--font-body);letter-spacing:var(--track-ui)">Download 7.1.12</dd></div>
+      <div><dt><b>Dense UI, tabs</b>Inter 600, 15</dt><dd style="font:600 var(--text-ui)/var(--leading-tab) var(--font-body)">All  Releases  Guides  Speed</dd></div>
+      <div><dt><b>Labels, tables, footer</b>Inter 500, 14</dt><dd style="font:500 var(--text-sm)/var(--leading-ui) var(--font-body)">Users → Settings · Pages per second, relative to HivePress</dd></div>
+      <div><dt><b>Tab labels, card meta</b>Inter 500, 13</dt><dd style="font:500 var(--text-label)/var(--leading-ui) var(--font-body)">12 Dec 2026 · 6 min read</dd></div>
+      <div><dt><b>Captions</b>Inter 400, 12</dt><dd style="font:400 var(--text-xs)/var(--leading-ui) var(--font-body);color:var(--ink-soft)">Built from the live GitHub API · 18 Dec 2026 at 08:40 UTC</dd></div>
+      <div><dt><b>Code</b>System mono, 0.9em</dt><dd class="s-code">docker pull ghcr.io/mindstellar/shopclass</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="band" id="space">
+  <div class="wrap">
+    <div class="head">
+      <h2>Space on a 4 px step.</h2>
+      <p class="lead">Small steps inside a group, a jump of two or more between groups, and more room above a heading than below it.</p>
+    </div>
+    <div class="space">
+      <div><code>--space-1</code><span>4</span><i style="width:4px"></i></div>
+      <div><code>--space-2</code><span>8</span><i style="width:8px"></i></div>
+      <div><code>--space-3</code><span>12</span><i style="width:12px"></i></div>
+      <div><code>--space-4</code><span>16</span><i style="width:16px"></i></div>
+      <div><code>--space-5</code><span>24</span><i style="width:24px"></i></div>
+      <div><code>--space-6</code><span>32</span><i style="width:32px"></i></div>
+      <div><code>--space-7</code><span>48</span><i style="width:48px"></i></div>
+      <div><code>--space-8</code><span>64</span><i style="width:64px"></i></div>
+      <div><code>--space-9</code><span>96</span><i style="width:96px"></i></div>
+      <div><code>--section</code><span>54–90</span><i style="width:clamp(54px,6.2vw,90px)"></i></div>
+    </div>
+    <div class="radii">
+      <figure><span style="border-radius:6px"></span>6 chips</figure>
+      <figure><span style="border-radius:12px"></span>12 inputs</figure>
+      <figure><span style="border-radius:16px"></span>16 buttons, cards</figure>
+      <figure><span style="border-radius:24px"></span>24 frames</figure>
+      <figure><span style="border-radius:32px 32px 32px 6px"></span>Bubble</figure>
+      <figure><span style="border-radius:999px;height:42px;margin-top:21px"></span>Pill</figure>
+    </div>
+  </div>
+</section>
+
+<section id="shapes">
+  <div class="wrap">
+    <div class="head">
+      <h2>Shapes the brand owns.</h2>
+      <p class="lead">Each one comes from the mark. Use these and do not invent others. Each has one job.</p>
+    </div>
+    <div class="shapes">
+      <div class="shape"><div class="stage awning-demo"><div class="sc-awning"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="shot"></div></div><div><h3>Awning</h3><p>Hangs on the top edge of a screenshot frame or a shop card. Teal and off-white on navy.</p></div></div>
+      <div class="shape"><div class="stage edge-demo"><div class="top"></div><div class="sc-edge"></div></div><div><h3>Scalloped edge</h3><p>A section ends by hanging into the next one. Once between two sections, never on every one.</p></div></div>
+      <div class="shape"><div class="stage cap-demo sc-cap-row"><div class="sc-cap">Classifieds</div><div class="sc-cap">Shop</div><div class="sc-cap">Jobs</div></div><div><h3>Cap rule</h3><p>A 3 px line on the top edge of a board cell or a chart group.</p></div></div>
+      <div class="shape"><div class="stage" style="background:var(--surface)"><div class="tag-wrap"><span class="tag">7.1</span></div></div><div><h3>Price tag</h3><p>Holds the one number a section is about: a version or a price. Once per page.</p></div></div>
+      <div class="shape"><div class="stage bubble-demo"><p class="sc-bubble">Is the bike still for sale?</p><p class="sc-bubble is-mine">Yes. You can see it today at 6.</p></div><div><h3>Speech bubble</h3><p>For people: chat, quotes, contributors. The sharp corner points at the speaker.</p></div></div>
+      <div class="shape"><div class="stage pin-demo"><svg class="icon sign"><use href="#sign-area"/></svg></div><div><h3>Pin</h3><p>A real place, or "you are here". The only shape that may be coral.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="icons">
+  <div class="wrap">
+    <div class="head">
+      <h2>Icons drawn on the mark's own line.</h2>
+      <p class="lead">The stroke is 1/12 of the grid, like the mark: 2 on 24, 4 on 48. Round ends, round joins. One class switches the tone.</p>
+    </div>
+    <div class="icon-bar" role="group" aria-label="Icon tone">
+      <button type="button" data-tone="" aria-pressed="true">Two-tone</button>
+      <button type="button" data-tone="mono" aria-pressed="false">One colour</button>
+      <button type="button" data-tone="invert" aria-pressed="false">On navy</button>
+      <code id="tone-code">class="icon"</code>
+    </div>
+    <h3>Signs, 48 grid, {{SIGN_COUNT}}</h3>
+    <div class="icon-grid signs" style="margin-top:14px">{{SIGN_GRID}}</div>
+    <h3>Line icons, 24 grid, {{LINE_COUNT}}</h3>
+    <div class="icon-grid lines" style="margin-top:14px">{{LINE_GRID}}</div>
+    <div class="grid-rule">
+      <figure><div class="cell g24"><svg class="icon"><use href="#line-cart"/></svg></div><p><b>Line, 24 grid.</b> Stroke 2. Keep 2 px clear at each edge. The key part is teal in two-tone; everything is the text colour in one colour.</p></figure>
+      <figure><div class="cell g48"><svg class="icon"><use href="#sign-cart"/></svg></div><p><b>Sign, 48 grid.</b> Stroke 4. One teal body, off-white details, small solid parts navy. No text inside, no other companies' logos.</p></figure>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="motion">
+  <div class="wrap">
+    <div class="head">
+      <h2>One moment moves. The rest holds still.</h2>
+      <p class="lead">Three curves and four lengths, from the hero script. Anything that loops can be paused, and reduced motion shows the finished frame.</p>
+    </div>
+    <div class="curves">
+      <div class="curve"><svg class="plot" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C22 0 36 0 100 0" fill="none" stroke="#12A6A0" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><h3>Out</h3><code>cubic-bezier(.22,1,.36,1)</code><p>Arrivals. Fast start, soft landing.</p><div class="track"><i data-ease="cubic-bezier(.22,1,.36,1)" data-dur="720"></i></div></div>
+      <div class="curve"><svg class="plot" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C65 100 35 0 100 0" fill="none" stroke="#12A6A0" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><h3>In and out</h3><code>cubic-bezier(.65,0,.35,1)</code><p>Morphs and moves between two places.</p><div class="track"><i data-ease="cubic-bezier(.65,0,.35,1)" data-dur="720"></i></div></div>
+      <div class="curve"><svg class="plot" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100 C34 -45 64 0 100 0" fill="none" stroke="#FF6B4A" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><h3>Pop</h3><code>cubic-bezier(.34,1.45,.64,1)</code><p>Small things landing: a tag, a pin, a tick.</p><div class="track"><i data-ease="cubic-bezier(.34,1.45,.64,1)" data-dur="440"></i></div></div>
+    </div>
+    <button class="btn accent run" type="button" id="run"><svg class="icon mono"><use href="#line-play"/></svg>Run the curves</button>
+    <div class="durs">
+      <div><b>160 ms</b><span>Fades of secondary parts</span></div>
+      <div><b>280 ms</b><span>Small objects, hover</span></div>
+      <div><b>440 ms</b><span>Cards</span></div>
+      <div><b>720 ms</b><span>Morphs, a map opening</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="wrap">
+    <div class="head">
+      <h2>Parts, built from the rules above.</h2>
+      <p class="lead">Each one appears on the site today. Here they use only the tokens.</p>
+    </div>
+    <div class="comp">
+      <div class="card">
+        <h3>Buttons and links</h3>
+        <div class="btns">
+          <a class="btn primary" href="#parts"><svg class="icon mono"><use href="#line-download"/></svg>Download 7.1.12</a>
+          <a class="btn accent" href="#parts"><svg class="icon mono"><use href="#line-code"/></svg>View the source</a>
+          <a class="btn quiet" href="#parts">Try demo<svg class="icon mono"><use href="#line-chevron-down"/></svg></a>
+          <button class="btn primary" disabled>Saving</button>
+        </div>
+        <div class="links">
+          <a href="#parts">See the tests and raw numbers<svg class="icon mono"><use href="#line-arrow-right"/></svg></a>
+          <a href="#parts">Try the shop demo<svg class="icon mono"><use href="#line-arrow-out"/></svg></a>
+          <p class="note" style="font-weight:400">Inline: buyers can use <a href="#parts">search and filters</a> to narrow results.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Tabs and chips</h3>
+        <div class="chips" role="group" aria-label="Example tabs">
+          <button type="button" aria-pressed="false">Post</button><button type="button" aria-pressed="false">Map</button><button type="button" aria-pressed="true">Messages</button><button type="button" aria-pressed="false">Shop</button><button type="button" aria-pressed="false">Orders</button>
+        </div>
+        <div class="codeface" style="margin-top:24px">
+          <p class="kind"><svg class="icon mono" style="font-size:15px"><use href="#line-code"/></svg>Hook<a href="https://github.com/mindstellar/shopclass/releases/tag/7.1.0">Since 7.1.0</a></p>
+          <a class="hook" href="https://github.com/mindstellar/shopclass/blob/7.1.12/oc-includes/classes/messaging/event/MessageSent.php#L29">message_sent</a>
+          <pre><code><span><i>27</i>public static function legacyNames(): array</span><span><i>28</i>{</span><span class="hot"><i>29</i>    return ['message_sent'];</span><span><i>30</i>}</span></code></pre>
+          <p class="file">oc-includes/<wbr>classes/<wbr>messaging/<wbr>event/<wbr>MessageSent.php : 29</p>
+        </div>
+      </div>
+      <div class="card wide feature">
+        <div>
+          <svg class="icon sign" style="font-size:24px"><use href="#sign-area"/></svg>
+          <h3>Search an area on the map.</h3>
+          <p>With the free Map Search plugin, buyers can draw an area and see only the ads inside it.</p>
+        </div>
+        <div class="frame">
+          <div class="sc-awning"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <img src="assets/map-search.webp" width="1440" height="800" alt="ShopClass browse page with the map search area drawn over Asia">
+          <button type="button"><svg class="icon mono"><use href="#line-expand"/></svg>Enlarge</button>
+        </div>
+      </div>
+      <div class="card wide">
+        <h3>Bar chart</h3>
+        <table class="chart">
+          <caption>Pages per second, relative to HivePress. Longer is faster.</caption>
+          <tbody><tr><th scope="rowgroup" colspan="2">Home page</th></tr>
+            <tr class="sc"><th scope="row">ShopClass <small>7.1.0</small></th><td><div><span class="b" style="--v:8.5"></span><b>8.5×</b></div></td></tr>
+            <tr class="os"><th scope="row">Osclass <small>8.4.0</small></th><td><div><span class="b" style="--v:4.4"></span><b>4.4×</b></div></td></tr>
+            <tr><th scope="row">HivePress <small>1.8.3</small></th><td><div><span class="b" style="--v:1"></span><b>1×</b></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="code">
+  <div class="wrap">
+    <div class="head">
+      <h2>Code</h2>
+      <p class="lead">Blog examples follow your theme. Docs always use the dark box. We keep keywords teal and reserve gold, violet and blue for code.</p>
+    </div>
+    <div class="samples">
+      <div class="sample light-box">
+        <h3>Light</h3>
+        {{CODE_SAMPLE}}
+      </div>
+      <div class="sample dark-box">
+        <h3>Dark</h3>
+        {{CODE_SAMPLE}}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap">
+    <div class="head">
+      <h2>Every token.</h2>
+      <p class="lead">Read straight from tokens.css when the specimen is built, so nothing here can drift from the file.</p>
+    </div>
+    {{TOKENS}}
+  </div>
+</section>
+
+<section class="band" id="voice">
+  <div class="wrap">
+    <div class="head">
+      <h2>Say it like a person who built it.</h2>
+      <p class="lead">Short sentences. Real places in the admin. Numbers we measured, with a date.</p>
+    </div>
+    <div class="voice">
+      <div><p class="no"><svg class="icon mono"><use href="#line-close"/></svg><s>Powerful geo-search capabilities for modern marketplaces.</s></p><p class="yes"><svg class="icon"><use href="#line-check"/></svg>Search inside an area of the map, with the free Map Search plugin.</p></div>
+      <div><p class="no"><svg class="icon mono"><use href="#line-close"/></svg><s>Seamlessly configure messaging in settings.</s></p><p class="yes"><svg class="icon"><use href="#line-check"/></svg>Turn messaging on under Users → Settings.</p></div>
+      <div><p class="no"><svg class="icon mono"><use href="#line-close"/></svg><s>Blazing fast performance.</s></p><p class="yes"><svg class="icon"><use href="#line-check"/></svg>Option filter counts on 232,000 listings went from 446 to 53 ms.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>ShopClass design language</span><span>Logo and mark: CC BY-ND, use as supplied.</span></div></footer>
+
+<script>
+  const bar = document.querySelector('.icon-bar'), code = document.getElementById('tone-code');
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const tone = b.dataset.tone;
+    document.querySelectorAll('.icon-grid svg').forEach(s => { s.classList.remove('mono', 'invert'); if (tone) s.classList.add(tone); });
+    document.querySelectorAll('.icon-grid').forEach(g => g.classList.toggle('is-dark', tone === 'invert'));
+    code.textContent = tone ? `class="icon ${tone}"` : 'class="icon"';
+  });
+  document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.getElementById('run').addEventListener('click', () => {
+    document.querySelectorAll('.track i').forEach(i => {
+      const dx = i.parentElement.clientWidth - 34;
+      if (reduce.matches) { i.style.transform = `translateX(${dx}px)`; return; }
+      i.animate([{ transform: 'none' }, { transform: `translateX(${dx}px)` }], { duration: +i.dataset.dur, easing: i.dataset.ease, fill: 'forwards' });
+    });
+  });
+</script>
+</body>
+</html>

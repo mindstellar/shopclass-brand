@@ -1,0 +1,219 @@
+/* ShopClass design tokens.
+   Primitives hold raw values. Roles say what a value is for; components use roles only.
+   Shapes at the end are the brand's own forms, ready to use. */
+
+@font-face { font-family: 'Manrope'; src: url(assets/manrope-latin.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url(assets/inter-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  /* ---- colour primitives (brand five, plus the few tints the pages need) ---- */
+  --sc-navy: #0F2742;
+  --sc-navy-raised: #213B53;   /* a panel on navy */
+  --sc-navy-deep: #0A1C31;     /* code face, the back of the hero */
+  --sc-teal: #12A6A0;          /* marks, fills, underlines. Never body text on light. */
+  --sc-teal-ink: #0D716D;      /* teal text on light: 5.4:1 on off-white */
+  --sc-teal-wash: #E3F3EF;     /* tinted band, hover ground */
+  --sc-off-white: #F7F5F1;
+  --sc-white: #FFFFFF;
+  --sc-slate: #435466;
+  --sc-mist: #91A3AA;          /* neutral data only (the 1x bar). Never text. */
+  --sc-line: #D9DDDC;
+  --sc-coral: #FF6B4A;         /* one accent: "here", "new", "you". Never text, never a button. */
+
+  /* ---- colour roles ---- */
+  --ground: var(--sc-off-white);
+  --surface: var(--sc-white);
+  --ink: var(--sc-navy);
+  --ink-soft: var(--sc-slate);
+  --ink-read: var(--sc-navy-raised);   /* running text in a blog post */
+  --rule: var(--sc-line);
+  --accent: var(--sc-teal);
+  --accent-text: var(--sc-teal-ink);
+  --on-accent: var(--sc-navy);         /* text on a teal fill, in both modes */
+  --wash: var(--sc-teal-wash);
+  --dark: var(--sc-navy);
+  --on-dark: var(--sc-off-white);
+  --on-dark-soft: rgb(247 245 241 / .74);
+  --signal: var(--sc-coral);
+  --focus: var(--sc-navy);
+
+  /* ---- code only, light and dark boxes ---- */
+  --code-bg: light-dark(var(--sc-white), var(--sc-navy-deep));
+  --code-text: light-dark(var(--sc-navy), var(--sc-off-white));
+  --code-keyword: light-dark(var(--sc-teal-ink), #60D6CA);
+  --code-string: light-dark(#795013, #F5D38A);
+  --code-number: light-dark(#6D459B, #C9ACFF);
+  --code-function: light-dark(#1F5597, #8EC7FF);
+  --code-type: light-dark(#594087, #D3BFFA);
+  --code-variable: light-dark(#264966, #BDDAF3);
+  --code-comment: light-dark(var(--sc-slate), #A8B9C9);
+  --code-punct: light-dark(var(--sc-slate), #B2C3D5);
+  --code-added: light-dark(#076356, #82E2C8);
+  --code-added-bg: light-dark(#E2F4ED, #103937);
+  --code-removed: light-dark(#684083, #E0B9F4);
+  --code-removed-bg: light-dark(#F5EFFB, #302B4D);
+  --code-mark-bg: light-dark(var(--sc-teal-wash), #163C50);
+
+  /* ---- type ---- */
+  --font-display: Manrope, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 12px;                          /* captions, meta, chart labels */
+  --text-label: 13px;                       /* tab labels, card meta, small code on a phone */
+  --text-sm: 14px;                          /* UI labels, tables, small links, footer */
+  --text-ui: 15px;                          /* dense lists, filter tabs, notes under a panel */
+  --text-md: 16px;                          /* UI body, buttons */
+  --text-body: 17px;                        /* card body, a post on a phone */
+  --text-read: 18px;                        /* a blog post, a page lead */
+  --text-code: .9em;                        /* inline code, relative to its line */
+  --text-card: clamp(16px, 1.24vw, 18px);   /* body text inside a chapter or card */
+  --text-lg: clamp(17px, 1.32vw, 19px);     /* reading body on marketing pages */
+  --text-lead: clamp(17px, 1.34vw, 20px);   /* the hero lead, once */
+  --head-xs: 20px;                          /* small titles, chart figures */
+  --head-card: 23px;                        /* card titles at a fixed size */
+  --head-phone-sm: 26px;                    /* story titles on a phone */
+  --head-sm: clamp(20px, 1.6vw, 24px);      /* h4, card titles */
+  --head-ms: clamp(22px, 1.8vw, 28px);      /* chapter and related-post titles */
+  --head-md: clamp(24px, 2.1vw, 31px);      /* h3 */
+  --head-ml: clamp(28px, 2.65vw, 39px);     /* blog story titles, h2 in a post */
+  --head-phone: clamp(31px, 8vw, 42px);     /* big titles on a phone */
+  --head-lg: clamp(33px, 3.4vw, 50px);      /* h2, section titles */
+  --head-title: clamp(42px, 4.2vw, 64px);   /* a post title, a chapter opener */
+  --head-xl: clamp(46px, 5.2vw, 78px);      /* h1, once per page */
+  --head-hero: clamp(56px, 5.65vw, 83px);   /* the home hero line, once */
+  --head-hero-phone: clamp(41px, 11.32vw, 65px);  /* the same line on a phone */
+
+  --leading-flat: 1;          /* one-line figures, badges */
+  --leading-display: 1.05;
+  --leading-head: 1.13;
+  --leading-title: 1.2;       /* card and chapter titles */
+  --leading-ui: 1.4;
+  --leading-body: 1.55;       /* short paragraphs in cards and panels */
+  --leading-read: 1.65;
+  --leading-post: 1.75;       /* a long blog post on a wide screen */
+  --leading-tab: 2;           /* text tabs: the line is the hit area */
+  --track-hero: -.048em;
+  --track-display: -.04em;
+  --track-head: -.035em;
+  --track-title: -.025em;     /* card titles, figures */
+  --track-ui: -.01em;
+  --track-caps: .035em;       /* small capitals only */
+
+  /* ---- space: 4 px base ---- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
+  --section: clamp(54px, 6.2vw, 90px);   /* between page sections */
+  --page: min(1280px, 89%);              /* content width; the rest is gutter */
+  --measure: 68ch;                       /* longest reading line */
+  --measure-wide: 75ch;                  /* a lead story's summary */
+  --measure-short: 50ch;                 /* text beside a picture */
+  --measure-lead: 37em;                  /* a page lead under the title */
+
+  /* ---- shape ---- */
+  --radius-sm: 6px;    /* chips inside cards, code */
+  --radius-md: 12px;   /* inputs, small panels */
+  --radius-lg: 16px;   /* buttons, cards, screenshots */
+  --radius-xl: 24px;   /* frames, big panels */
+  --radius-stage: clamp(18px, 2vw, 31px);  /* a full-width dark stage, like the market stall */
+  --radius-pill: 999px;
+  --bubble: 32px 32px 32px 6px;          /* speech bubble: the sharp corner points at the speaker */
+  --stroke: 1.5px;                       /* link underline, hairline rules */
+  --stroke-bold: 2px;                    /* link underline on hover, the active docs link bar */
+  --cap: 3px;                            /* cap rule on the top edge of a board cell */
+
+  /* ---- depth: soft and offset, never hard ---- */
+  --shadow-soft: 0 6px 18px rgb(15 39 66 / .08);
+  --shadow-lift: 0 16px 40px rgb(15 39 66 / .13);
+  --shadow-header: 0 20px 20px rgb(15 39 66 / .04);   /* under the sticky header once scrolled */
+
+  /* ---- motion ---- */
+  --dur-xs: 160ms;  --dur-s: 280ms;  --dur-m: 440ms;  --dur-l: 720ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);     /* arrivals */
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);  /* morphs and moves */
+  --ease-pop: cubic-bezier(.34, 1.45, .64, 1);  /* small objects landing only */
+}
+
+/* ---- dark mode ----
+   Light is the default. Dark comes from html[data-theme="dark"] (the visitor's stored choice),
+   or from the system setting when no data-theme is set. html[data-theme="light"] keeps light.
+   Only roles change; primitives keep their values. The two blocks below must stay the same
+   (tools/contrast_check.py fails when they differ). */
+:root[data-theme="dark"] {
+  --ground: var(--sc-navy-deep);
+  --surface: var(--sc-navy);
+  --ink: var(--sc-off-white);
+  --ink-soft: color-mix(in srgb, var(--sc-off-white) 72%, var(--sc-navy));
+  --ink-read: color-mix(in srgb, var(--sc-off-white) 86%, var(--sc-navy));
+  --rule: color-mix(in srgb, var(--sc-off-white) 16%, var(--sc-navy));
+  --accent: var(--sc-teal);
+  --accent-text: color-mix(in srgb, var(--sc-teal) 70%, var(--sc-off-white));
+  --on-accent: var(--sc-navy);
+  --wash: color-mix(in srgb, var(--sc-teal) 16%, var(--sc-navy-deep));
+  --dark: var(--sc-navy-raised);
+  --on-dark: var(--sc-off-white);
+  --on-dark-soft: rgb(247 245 241 / .74);
+  --signal: var(--sc-coral);
+  --focus: var(--sc-off-white);
+  --shadow-soft: 0 6px 18px rgb(0 0 0 / .28);
+  --shadow-lift: 0 16px 40px rgb(0 0 0 / .4);
+  --shadow-header: 0 20px 20px rgb(0 0 0 / .2);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ground: var(--sc-navy-deep);
+    --surface: var(--sc-navy);
+    --ink: var(--sc-off-white);
+    --ink-soft: color-mix(in srgb, var(--sc-off-white) 72%, var(--sc-navy));
+    --ink-read: color-mix(in srgb, var(--sc-off-white) 86%, var(--sc-navy));
+    --rule: color-mix(in srgb, var(--sc-off-white) 16%, var(--sc-navy));
+    --accent: var(--sc-teal);
+    --accent-text: color-mix(in srgb, var(--sc-teal) 70%, var(--sc-off-white));
+    --on-accent: var(--sc-navy);
+    --wash: color-mix(in srgb, var(--sc-teal) 16%, var(--sc-navy-deep));
+    --dark: var(--sc-navy-raised);
+    --on-dark: var(--sc-off-white);
+    --on-dark-soft: rgb(247 245 241 / .74);
+    --signal: var(--sc-coral);
+    --focus: var(--sc-off-white);
+    --shadow-soft: 0 6px 18px rgb(0 0 0 / .28);
+    --shadow-lift: 0 16px 40px rgb(0 0 0 / .4);
+    --shadow-header: 0 20px 20px rgb(0 0 0 / .2);
+    color-scheme: dark;
+  }
+}
+
+/* ---- browser surfaces carry the brand too ---- */
+::selection { background: var(--sc-teal); color: var(--sc-navy); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 5px; }
+html { accent-color: var(--accent); caret-color: var(--accent-text); }
+
+/* ---- the brand's own shapes ---- */
+
+/* Awning: a row of scallops hanging from a band. Put it inside a positioned frame.
+   <div class="sc-awning"><span></span>×n</div>   Default: teal and navy, like the mark. */
+.sc-awning { display: flex; position: absolute; inset: 0 0 auto; height: clamp(19px, 2.5vw, 42px); overflow: hidden; color: var(--sc-teal); }
+.sc-awning span { flex: 1; background: currentColor; border-radius: 0 0 60% 60% / 0 0 100% 100%; }
+.sc-awning span:nth-child(odd) { background: var(--sc-navy); }
+.sc-awning.is-light span { background: var(--ground); }
+.sc-awning.is-light span:nth-child(odd) { background: var(--sc-teal); }
+
+/* Scalloped edge: where one section ends, the edge hangs into the next like an awning.
+   Set --edge to the colour of the section above. */
+.sc-edge { height: 26px; background: radial-gradient(circle at 50% 0, var(--edge, var(--ground)) 25px, transparent 26px) 0 0 / 52px 26px repeat-x; }
+
+/* Cap rule: a 3 px coloured line on the top edge of a board cell. */
+.sc-cap { box-shadow: inset 0 var(--cap) 0 var(--cap-color, var(--accent)); }
+
+/* Speech bubble: one sharp corner, toward the speaker. */
+.sc-bubble { border-radius: var(--bubble); }
+.sc-bubble.is-mine { border-radius: 32px 32px 6px 32px; }
+
+/* Shapes in dark mode. The edge, cap and bubble follow the roles by themselves (--ground,
+   --accent, and the fill the page gives the bubble). The awning on a navy frame keeps
+   teal and off-white, not the dark ground. */
+:root[data-theme="dark"] .sc-awning.is-light span:nth-child(even) { background: var(--sc-off-white); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .sc-awning.is-light span:nth-child(even) { background: var(--sc-off-white); }
+}
