@@ -70,11 +70,13 @@
   .mast { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ground) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
   .mast .wrap { display: flex; align-items: center; gap: var(--space-5); min-height: 68px; }
   .mast img { height: 30px; display: block; padding-block: var(--space-2); box-sizing: content-box; }
-  .mast .logo-dark { display: none; }
-  [data-theme="dark"] .mast .logo-light { display: none; }
+  .mast .logo-dark, .in-dark { display: none; }
+  [data-theme="dark"] .mast .logo-light, [data-theme="dark"] .in-light { display: none; }
+  [data-theme="dark"] .in-dark { display: inline; }
   [data-theme="dark"] .mast .logo-dark { display: block; }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) .mast .logo-light { display: none; }
+    :root:not([data-theme]) .mast .logo-light, :root:not([data-theme]) .in-light { display: none; }
+    :root:not([data-theme]) .in-dark { display: inline; }
     :root:not([data-theme]) .mast .logo-dark { display: block; }
   }
   .theme { position: relative; display: inline-grid; place-items: center; width: var(--space-7); height: var(--space-7); padding: 0; border: 0; border-radius: var(--radius-lg); background: none; color: var(--ink); cursor: pointer; }
@@ -129,7 +131,10 @@
   .swatches.small .chip { height: 44px; }
   .share { margin-top: var(--space-7); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: start; }
   .bar { display: flex; height: 56px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--rule); }
-  .bar span { display: grid; place-items: center; font: 600 var(--text-sm) var(--font-body); }
+  .balance { margin: var(--space-3) 0 0; }
+  .balance > div { display: flex; align-items: center; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--rule); }
+  .balance > div::before { content: ""; width: 1rem; height: 1rem; background: var(--swatch); border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+  .balance dd { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
   .pairs { display: grid; gap: var(--space-2); }
   .pair { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-weight: 600; box-shadow: inset 0 0 0 1px var(--rule); }
   .pair em { margin-left: auto; font: 500 var(--text-sm) var(--font-body); font-style: normal; display: flex; align-items: center; gap: 6px; }
@@ -189,7 +194,7 @@
   .pin-demo svg { font-size: 34px; }
 
   /* icons */
-  .icon-bar { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); align-items: center; }
+  .icon-bar { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2); align-items: center; }
   .icon-bar button, .chips button { font: 600 var(--text-sm) var(--font-body); color: var(--ink); background: var(--surface); border: 1.5px solid var(--rule); border-radius: var(--radius-pill); padding: 9px 16px; cursor: pointer; }
   .icon-bar button[aria-pressed="true"], .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .icon-bar code { margin-left: auto; font-size: 14px; color: var(--ink-soft); }
@@ -198,10 +203,10 @@
   .icon-grid figure:hover { background: var(--wash); }
   .icon-grid svg { display: block; margin: 0 auto var(--space-2); font-size: 22px; }
   .icon-grid.signs svg { font-size: 16px; }
-  .icon-grid.is-dark { background: var(--dark); }
-  .icon-grid.is-dark figure { color: var(--on-dark-soft); }
-  .icon-grid.is-dark figure:hover { background: var(--sc-navy-raised); }
-  [data-theme="dark"] .icon-grid.is-dark { background: var(--surface); }
+  #icons[data-preview="navy"] :is(.icon-grid, .cell) { background-color: var(--sc-navy); --rule: var(--sc-navy-raised); --ink-soft: var(--sc-off-white); --wash: var(--sc-navy-raised); }
+  #icons[data-preview="light"] :is(.icon-grid, .cell) { background-color: var(--sc-off-white); --rule: var(--sc-line); --ink-soft: var(--sc-slate); --wash: var(--sc-teal-wash); }
+  #icons[data-preview="light"] .icon { color: var(--sc-navy); --icon-detail: var(--sc-off-white); --icon-detail-line: var(--sc-off-white); --icon-halo: var(--sc-off-white); }
+  #tone-note { margin-bottom: var(--space-5); }
   .icon-grid + h3 { margin-top: var(--space-7); }
   .grid-rule { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-5); margin-top: var(--space-7); }
   .grid-rule figure { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: var(--space-5); align-items: center; background: var(--surface); border-radius: var(--radius-xl); padding: var(--space-5); }
@@ -395,32 +400,38 @@
   <div class="wrap">
     <div class="head">
       <h2>Five colours, and coral is rare.</h2>
-      <p class="lead">Navy does the work, off-white gives room, teal marks what matters. Coral says "here" or "new", at most once on a screen.</p>
+      <p class="lead">Navy and off-white swap roles when you switch themes. Teal highlights actions. Use coral once per screen at most.</p>
     </div>
     <div class="swatches">
-      <div class="swatch"><div class="chip" style="background:#0F2742"></div><div><b>Navy</b><code>#0F2742</code><p>Text, buttons, dark bands, outlines.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#0F2742"></div><div><b>Navy</b><code>#0F2742</code><p><span class="in-light">Text, buttons and outlines.</span><span class="in-dark">Cards and text on teal.</span></p></div></div>
       <div class="swatch"><div class="chip" style="background:#12A6A0"></div><div><b>Teal</b><code>#12A6A0</code><p>Marks, icon bodies, underlines. Not body text.</p></div></div>
-      <div class="swatch"><div class="chip" style="background:#F7F5F1"></div><div><b>Off-white</b><code>#F7F5F1</code><p>The page ground. Text on navy.</p></div></div>
-      <div class="swatch"><div class="chip" style="background:#435466"></div><div><b>Slate</b><code>#435466</code><p>Secondary text, 7.2:1.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#F7F5F1"></div><div><b>Off-white</b><code>#F7F5F1</code><p><span class="in-light">Page background.</span><span class="in-dark">Text and icons on navy.</span></p></div></div>
+      <div class="swatch"><div class="chip" style="background:#435466"></div><div><b>Slate</b><code>#435466</code><p>Secondary text on off-white.</p></div></div>
       <div class="swatch"><div class="chip" style="background:#FF6B4A"></div><div><b>Coral</b><code>#FF6B4A</code><p>One mark per view. Never text.</p></div></div>
     </div>
     <div class="swatches small">
       <div class="swatch"><div class="chip" style="background:#0D716D"></div><div><b>Teal ink</b><code>#0D716D</code><p>Teal text on light.</p></div></div>
-      <div class="swatch"><div class="chip" style="background:#E3F3EF"></div><div><b>Teal wash</b><code>#E3F3EF</code><p>Bands, hover.</p></div></div>
-      <div class="swatch"><div class="chip" style="background:#0A1C31"></div><div><b>Deep navy</b><code>#0A1C31</code><p>Code face.</p></div></div>
-      <div class="swatch"><div class="chip" style="background:#D9DDDC"></div><div><b>Line</b><code>#D9DDDC</code><p>Rules, borders.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#E3F3EF"></div><div><b>Teal wash</b><code>#E3F3EF</code><p>Light panels and hover states.</p></div></div>
+      <div class="swatch"><div class="chip" style="background:#0A1C31"></div><div><b>Deep navy</b><code>#0A1C31</code><p><span class="in-light">Dark code blocks.</span><span class="in-dark">Page background and code blocks.</span></p></div></div>
+      <div class="swatch"><div class="chip" style="background:#D9DDDC"></div><div><b>Line</b><code>#D9DDDC</code><p>Rules and borders on light pages.</p></div></div>
       <div class="swatch"><div class="chip" style="background:#91A3AA"></div><div><b>Mist</b><code>#91A3AA</code><p>Neutral data.</p></div></div>
     </div>
     <div class="share">
       <div>
         <h3>How much of each</h3>
-        <p class="note" style="margin:6px 0 14px">A page is mostly light. Navy anchors it, teal points.</p>
-        <div class="bar" role="img" aria-label="About 80 percent light, 15 percent navy, 4 percent teal, 1 percent coral">
-          <span style="flex:80;background:#F7F5F1;color:#0F2742">Off-white and white 80%</span>
-          <span style="flex:15;background:#0F2742;color:#F7F5F1">Navy 15%</span>
-          <span style="flex:4;background:#12A6A0"></span>
-          <span style="flex:1;background:#FF6B4A"></span>
+        <p class="note" style="margin:6px 0 14px"><span class="in-light">Use an off-white background, white cards and navy text.</span><span class="in-dark">Use a deep navy background, navy cards and off-white text.</span> The proportions below are a guide.</p>
+        <div class="bar" aria-hidden="true">
+          <span style="flex:80;background:var(--ground)"></span>
+          <span style="flex:15;background:var(--ink)"></span>
+          <span style="flex:4;background:var(--accent)"></span>
+          <span style="flex:1;background:var(--signal)"></span>
         </div>
+        <dl class="balance">
+          <div style="--swatch:var(--ground)"><dt><span class="in-light">Off-white and white</span><span class="in-dark">Deep navy and navy</span></dt><dd>80%</dd></div>
+          <div style="--swatch:var(--ink)"><dt><span class="in-light">Navy</span><span class="in-dark">Off-white</span></dt><dd>15%</dd></div>
+          <div style="--swatch:var(--accent)"><dt>Teal</dt><dd>4%</dd></div>
+          <div style="--swatch:var(--signal)"><dt>Coral</dt><dd>Up to 1%</dd></div>
+        </dl>
       </div>
       <div>
         <h3>Pairs</h3>
@@ -431,12 +442,12 @@
           <div class="pair fail" style="background:#12A6A0;color:#fff">White on teal <em style="color:#0F2742">3.0:1, not allowed</em></div>
           <div class="pair fail" style="background:#F7F5F1;color:#12A6A0;border:1px solid #D9DDDC">Teal text on off-white <em style="color:#0F2742">2.8:1, use teal ink</em></div>
         </div>
-        <h3 style="margin-top:24px">Pairs in dark mode</h3>
-        <p class="note" style="margin:6px 0 14px">Switch the page to dark at the top. These hold in both modes; <code>tools/contrast_check.py</code> checks every one.</p>
+        <h3 style="margin-top:24px">Pairs in <span class="in-light">light</span><span class="in-dark">dark</span> mode</h3>
+        <p class="note" style="margin:6px 0 14px">Switch themes to compare the colours and contrast ratios.</p>
         <div class="pairs">
-          <div class="pair" style="background:var(--ground);color:var(--ink);border:1px solid var(--rule)">Ink on the ground <em>13.9:1 light, 15.8:1 dark</em></div>
-          <div class="pair" style="background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule)">Soft ink on a card <em>7.8:1 both</em></div>
-          <div class="pair" style="background:var(--ground);color:var(--accent-text);border:1px solid var(--rule)">Teal words <em>5.4:1 light, 7.7:1 dark</em></div>
+          <div class="pair" style="background:var(--ground);color:var(--ink);border:1px solid var(--rule)">Ink on the ground <em><span class="in-light">13.9:1</span><span class="in-dark">15.8:1</span></em></div>
+          <div class="pair" style="background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule)">Soft ink on a card <em>7.8:1</em></div>
+          <div class="pair" style="background:var(--ground);color:var(--accent-text);border:1px solid var(--rule)">Teal words <em><span class="in-light">5.4:1</span><span class="in-dark">7.7:1</span></em></div>
           <div class="pair" style="background:var(--accent);color:var(--on-accent)">Text on teal is always navy <em>5.0:1</em></div>
         </div>
       </div>
@@ -462,7 +473,7 @@
       <div><dt><b>Fixed titles</b>Manrope 800, 20, 23, 26</dt><dd style="font:800 var(--head-card)/var(--leading-title) var(--font-display);letter-spacing:var(--track-title)">Shipping zones</dd></div>
       <div><dt><b>Hero lead</b>Inter 400, 17 to 20</dt><dd style="font-size:var(--text-lead);line-height:var(--leading-body);color:var(--ink-soft)">Classifieds and online shops on your own server.</dd></div>
       <div><dt><b>Reading body</b>Inter 400, 17 to 19</dt><dd style="font-size:var(--text-lg);line-height:var(--leading-read);max-width:var(--measure);color:var(--ink-soft)">Each person has an inbox in their account. New messages appear without a reload. Buyers and sellers can see when the other person is typing.</dd></div>
-      <div><dt><b>Blog post</b>Inter 400, 18, ink-read</dt><dd style="font-size:var(--text-read);line-height:var(--leading-post);max-width:var(--measure);color:var(--ink-read)">A post reads in navy-raised, a shade softer than headings and darker than slate.</dd></div>
+      <div><dt><b>Blog post</b>Inter 400, 18, ink-read</dt><dd style="font-size:var(--text-read);line-height:var(--leading-post);max-width:var(--measure);color:var(--ink-read)"><span class="in-light">We use a softer navy for the body of a post than for the headings.</span><span class="in-dark">We soften the off-white text in a post so the headings stand out.</span></dd></div>
       <div><dt><b>Card body</b>Inter 400, 16 to 18, or 17</dt><dd style="font-size:var(--text-card);line-height:var(--leading-body);color:var(--ink-soft)">Pick a card, pay, and the seller gets the order.</dd></div>
       <div><dt><b>UI body, buttons</b>Inter 600, 16</dt><dd style="font:600 var(--text-md)/var(--leading-ui) var(--font-body);letter-spacing:var(--track-ui)">Download 7.1.12</dd></div>
       <div><dt><b>Dense UI, tabs</b>Inter 600, 15</dt><dd style="font:600 var(--text-ui)/var(--leading-tab) var(--font-body)">All  Releases  Guides  Speed</dd></div>
@@ -524,21 +535,22 @@
   <div class="wrap">
     <div class="head">
       <h2>Icons drawn on the mark's own line.</h2>
-      <p class="lead">The stroke is 1/12 of the grid, like the mark: 2 on 24, 4 on 48. Round ends, round joins. One class switches the tone.</p>
+      <p class="lead">The stroke is one twelfth of the grid width. Round the ends and joins. Two-tone icons follow the page theme.</p>
     </div>
     <div class="icon-bar" role="group" aria-label="Icon tone">
       <button type="button" data-tone="" aria-pressed="true">Two-tone</button>
       <button type="button" data-tone="mono" aria-pressed="false">One colour</button>
-      <button type="button" data-tone="invert" aria-pressed="false">On navy</button>
+      <button type="button" data-tone="invert" aria-pressed="false"><span class="in-light">On navy</span><span class="in-dark">On light</span></button>
       <code id="tone-code">class="icon"</code>
     </div>
+    <p class="note" id="tone-note" role="status"><span class="in-light">Navy outlines, teal fills and off-white details.</span><span class="in-dark">Off-white outlines, teal fills and navy details.</span></p>
     <h3>Signs, 48 grid, 58</h3>
     <div class="icon-grid signs" style="margin-top:14px"><figure><svg class="icon sign"><use href="#sign-shop"/></svg><figcaption>shop</figcaption></figure><figure><svg class="icon sign"><use href="#sign-tag"/></svg><figcaption>tag</figcaption></figure><figure><svg class="icon sign"><use href="#sign-pin"/></svg><figcaption>pin</figcaption></figure><figure><svg class="icon sign"><use href="#sign-chat"/></svg><figcaption>chat</figcaption></figure><figure><svg class="icon sign"><use href="#sign-sell"/></svg><figcaption>sell</figcaption></figure><figure><svg class="icon sign"><use href="#sign-storefront"/></svg><figcaption>storefront</figcaption></figure><figure><svg class="icon sign"><use href="#sign-nearby"/></svg><figcaption>nearby</figcaption></figure><figure><svg class="icon sign"><use href="#sign-translate"/></svg><figcaption>translate</figcaption></figure><figure><svg class="icon sign"><use href="#sign-menus"/></svg><figcaption>menus</figcaption></figure><figure><svg class="icon sign"><use href="#sign-filters"/></svg><figcaption>filters</figcaption></figure><figure><svg class="icon sign"><use href="#sign-listing"/></svg><figcaption>listing</figcaption></figure><figure><svg class="icon sign"><use href="#sign-category"/></svg><figcaption>category</figcaption></figure><figure><svg class="icon sign"><use href="#sign-area"/></svg><figcaption>area</figcaption></figure><figure><svg class="icon sign"><use href="#sign-search"/></svg><figcaption>search</figcaption></figure><figure><svg class="icon sign"><use href="#sign-alert"/></svg><figcaption>alert</figcaption></figure><figure><svg class="icon sign"><use href="#sign-seen"/></svg><figcaption>seen</figcaption></figure><figure><svg class="icon sign"><use href="#sign-mail"/></svg><figcaption>mail</figcaption></figure><figure><svg class="icon sign"><use href="#sign-star"/></svg><figcaption>star</figcaption></figure><figure><svg class="icon sign"><use href="#sign-heart"/></svg><figcaption>heart</figcaption></figure><figure><svg class="icon sign"><use href="#sign-flag"/></svg><figcaption>flag</figcaption></figure><figure><svg class="icon sign"><use href="#sign-job"/></svg><figcaption>job</figcaption></figure><figure><svg class="icon sign"><use href="#sign-calendar"/></svg><figcaption>calendar</figcaption></figure><figure><svg class="icon sign"><use href="#sign-cart"/></svg><figcaption>cart</figcaption></figure><figure><svg class="icon sign"><use href="#sign-parcel"/></svg><figcaption>parcel</figcaption></figure><figure><svg class="icon sign"><use href="#sign-truck"/></svg><figcaption>truck</figcaption></figure><figure><svg class="icon sign"><use href="#sign-invoice"/></svg><figcaption>invoice</figcaption></figure><figure><svg class="icon sign"><use href="#sign-card"/></svg><figcaption>card</figcaption></figure><figure><svg class="icon sign"><use href="#sign-coupon"/></svg><figcaption>coupon</figcaption></figure><figure><svg class="icon sign"><use href="#sign-return"/></svg><figcaption>return</figcaption></figure><figure><svg class="icon sign"><use href="#sign-download"/></svg><figcaption>download</figcaption></figure><figure><svg class="icon sign"><use href="#sign-tax"/></svg><figcaption>tax</figcaption></figure><figure><svg class="icon sign"><use href="#sign-theme"/></svg><figcaption>theme</figcaption></figure><figure><svg class="icon sign"><use href="#sign-plugin"/></svg><figcaption>plugin</figcaption></figure><figure><svg class="icon sign"><use href="#sign-language"/></svg><figcaption>language</figcaption></figure><figure><svg class="icon sign"><use href="#sign-shield"/></svg><figcaption>shield</figcaption></figure><figure><svg class="icon sign"><use href="#sign-lock"/></svg><figcaption>lock</figcaption></figure><figure><svg class="icon sign"><use href="#sign-role"/></svg><figcaption>role</figcaption></figure><figure><svg class="icon sign"><use href="#sign-review"/></svg><figcaption>review</figcaption></figure><figure><svg class="icon sign"><use href="#sign-speed"/></svg><figcaption>speed</figcaption></figure><figure><svg class="icon sign"><use href="#sign-chart"/></svg><figcaption>chart</figcaption></figure><figure><svg class="icon sign"><use href="#sign-backup"/></svg><figcaption>backup</figcaption></figure><figure><svg class="icon sign"><use href="#sign-server"/></svg><figcaption>server</figcaption></figure><figure><svg class="icon sign"><use href="#sign-admin"/></svg><figcaption>admin</figcaption></figure><figure><svg class="icon sign"><use href="#sign-sites"/></svg><figcaption>sites</figcaption></figure><figure><svg class="icon sign"><use href="#sign-terminal"/></svg><figcaption>terminal</figcaption></figure><figure><svg class="icon sign"><use href="#sign-code"/></svg><figcaption>code</figcaption></figure><figure><svg class="icon sign"><use href="#sign-api"/></svg><figcaption>api</figcaption></figure><figure><svg class="icon sign"><use href="#sign-shop-edit"/></svg><figcaption>shop-edit</figcaption></figure><figure><svg class="icon sign"><use href="#sign-trend"/></svg><figcaption>trend</figcaption></figure><figure><svg class="icon sign"><use href="#sign-file-tag"/></svg><figcaption>file-tag</figcaption></figure><figure><svg class="icon sign"><use href="#sign-edge-cache"/></svg><figcaption>edge-cache</figcaption></figure><figure><svg class="icon sign"><use href="#sign-places"/></svg><figcaption>places</figcaption></figure><figure><svg class="icon sign"><use href="#sign-deploy"/></svg><figcaption>deploy</figcaption></figure><figure><svg class="icon sign"><use href="#sign-webhook"/></svg><figcaption>webhook</figcaption></figure><figure><svg class="icon sign"><use href="#sign-source"/></svg><figcaption>source</figcaption></figure><figure><svg class="icon sign"><use href="#sign-course"/></svg><figcaption>course</figcaption></figure><figure><svg class="icon sign"><use href="#sign-install"/></svg><figcaption>install</figcaption></figure><figure><svg class="icon sign"><use href="#sign-upgrade"/></svg><figcaption>upgrade</figcaption></figure></div>
     <h3>Line icons, 24 grid, 73</h3>
     <div class="icon-grid lines" style="margin-top:14px"><figure><svg class="icon"><use href="#line-arrow-right"/></svg><figcaption>arrow-right</figcaption></figure><figure><svg class="icon"><use href="#line-arrow-left"/></svg><figcaption>arrow-left</figcaption></figure><figure><svg class="icon"><use href="#line-arrow-out"/></svg><figcaption>arrow-out</figcaption></figure><figure><svg class="icon"><use href="#line-arrow-down"/></svg><figcaption>arrow-down</figcaption></figure><figure><svg class="icon"><use href="#line-chevron-down"/></svg><figcaption>chevron-down</figcaption></figure><figure><svg class="icon"><use href="#line-chevron-right"/></svg><figcaption>chevron-right</figcaption></figure><figure><svg class="icon"><use href="#line-close"/></svg><figcaption>close</figcaption></figure><figure><svg class="icon"><use href="#line-menu"/></svg><figcaption>menu</figcaption></figure><figure><svg class="icon"><use href="#line-plus"/></svg><figcaption>plus</figcaption></figure><figure><svg class="icon"><use href="#line-minus"/></svg><figcaption>minus</figcaption></figure><figure><svg class="icon"><use href="#line-check"/></svg><figcaption>check</figcaption></figure><figure><svg class="icon"><use href="#line-download"/></svg><figcaption>download</figcaption></figure><figure><svg class="icon"><use href="#line-upload"/></svg><figcaption>upload</figcaption></figure><figure><svg class="icon"><use href="#line-expand"/></svg><figcaption>expand</figcaption></figure><figure><svg class="icon"><use href="#line-refresh"/></svg><figcaption>refresh</figcaption></figure><figure><svg class="icon"><use href="#line-edit"/></svg><figcaption>edit</figcaption></figure><figure><svg class="icon"><use href="#line-trash"/></svg><figcaption>trash</figcaption></figure><figure><svg class="icon"><use href="#line-copy"/></svg><figcaption>copy</figcaption></figure><figure><svg class="icon"><use href="#line-link"/></svg><figcaption>link</figcaption></figure><figure><svg class="icon"><use href="#line-share"/></svg><figcaption>share</figcaption></figure><figure><svg class="icon"><use href="#line-logout"/></svg><figcaption>logout</figcaption></figure><figure><svg class="icon"><use href="#line-play"/></svg><figcaption>play</figcaption></figure><figure><svg class="icon"><use href="#line-pause"/></svg><figcaption>pause</figcaption></figure><figure><svg class="icon"><use href="#line-search"/></svg><figcaption>search</figcaption></figure><figure><svg class="icon"><use href="#line-filter"/></svg><figcaption>filter</figcaption></figure><figure><svg class="icon"><use href="#line-sort"/></svg><figcaption>sort</figcaption></figure><figure><svg class="icon"><use href="#line-grid"/></svg><figcaption>grid</figcaption></figure><figure><svg class="icon"><use href="#line-list"/></svg><figcaption>list</figcaption></figure><figure><svg class="icon"><use href="#line-eye"/></svg><figcaption>eye</figcaption></figure><figure><svg class="icon"><use href="#line-image"/></svg><figcaption>image</figcaption></figure><figure><svg class="icon"><use href="#line-map"/></svg><figcaption>map</figcaption></figure><figure><svg class="icon"><use href="#line-pin"/></svg><figcaption>pin</figcaption></figure><figure><svg class="icon"><use href="#line-globe"/></svg><figcaption>globe</figcaption></figure><figure><svg class="icon"><use href="#line-user"/></svg><figcaption>user</figcaption></figure><figure><svg class="icon"><use href="#line-users"/></svg><figcaption>users</figcaption></figure><figure><svg class="icon"><use href="#line-chat"/></svg><figcaption>chat</figcaption></figure><figure><svg class="icon"><use href="#line-mail"/></svg><figcaption>mail</figcaption></figure><figure><svg class="icon"><use href="#line-bell"/></svg><figcaption>bell</figcaption></figure><figure><svg class="icon"><use href="#line-phone"/></svg><figcaption>phone</figcaption></figure><figure><svg class="icon"><use href="#line-heart"/></svg><figcaption>heart</figcaption></figure><figure><svg class="icon"><use href="#line-star"/></svg><figcaption>star</figcaption></figure><figure><svg class="icon"><use href="#line-flag"/></svg><figcaption>flag</figcaption></figure><figure><svg class="icon"><use href="#line-shop"/></svg><figcaption>shop</figcaption></figure><figure><svg class="icon"><use href="#line-tag"/></svg><figcaption>tag</figcaption></figure><figure><svg class="icon"><use href="#line-cart"/></svg><figcaption>cart</figcaption></figure><figure><svg class="icon"><use href="#line-parcel"/></svg><figcaption>parcel</figcaption></figure><figure><svg class="icon"><use href="#line-truck"/></svg><figcaption>truck</figcaption></figure><figure><svg class="icon"><use href="#line-card"/></svg><figcaption>card</figcaption></figure><figure><svg class="icon"><use href="#line-receipt"/></svg><figcaption>receipt</figcaption></figure><figure><svg class="icon"><use href="#line-percent"/></svg><figcaption>percent</figcaption></figure><figure><svg class="icon"><use href="#line-return"/></svg><figcaption>return</figcaption></figure><figure><svg class="icon"><use href="#line-settings"/></svg><figcaption>settings</figcaption></figure><figure><svg class="icon"><use href="#line-lock"/></svg><figcaption>lock</figcaption></figure><figure><svg class="icon"><use href="#line-shield"/></svg><figcaption>shield</figcaption></figure><figure><svg class="icon"><use href="#line-calendar"/></svg><figcaption>calendar</figcaption></figure><figure><svg class="icon"><use href="#line-clock"/></svg><figcaption>clock</figcaption></figure><figure><svg class="icon"><use href="#line-chart"/></svg><figcaption>chart</figcaption></figure><figure><svg class="icon"><use href="#line-database"/></svg><figcaption>database</figcaption></figure><figure><svg class="icon"><use href="#line-server"/></svg><figcaption>server</figcaption></figure><figure><svg class="icon"><use href="#line-terminal"/></svg><figcaption>terminal</figcaption></figure><figure><svg class="icon"><use href="#line-code"/></svg><figcaption>code</figcaption></figure><figure><svg class="icon"><use href="#line-plugin"/></svg><figcaption>plugin</figcaption></figure><figure><svg class="icon"><use href="#line-theme"/></svg><figcaption>theme</figcaption></figure><figure><svg class="icon"><use href="#line-language"/></svg><figcaption>language</figcaption></figure><figure><svg class="icon"><use href="#line-branch"/></svg><figcaption>branch</figcaption></figure><figure><svg class="icon"><use href="#line-book"/></svg><figcaption>book</figcaption></figure><figure><svg class="icon"><use href="#line-home"/></svg><figcaption>home</figcaption></figure><figure><svg class="icon"><use href="#line-info"/></svg><figcaption>info</figcaption></figure><figure><svg class="icon"><use href="#line-stop"/></svg><figcaption>stop</figcaption></figure><figure><svg class="icon"><use href="#line-bulb"/></svg><figcaption>bulb</figcaption></figure><figure><svg class="icon"><use href="#line-alert"/></svg><figcaption>alert</figcaption></figure><figure><svg class="icon"><use href="#line-sun"/></svg><figcaption>sun</figcaption></figure><figure><svg class="icon"><use href="#line-moon"/></svg><figcaption>moon</figcaption></figure></div>
     <div class="grid-rule">
-      <figure><div class="cell g24"><svg class="icon"><use href="#line-cart"/></svg></div><p><b>Line, 24 grid.</b> Stroke 2. Keep 2 px clear at each edge. The key part is teal in two-tone; everything is the text colour in one colour.</p></figure>
-      <figure><div class="cell g48"><svg class="icon"><use href="#sign-cart"/></svg></div><p><b>Sign, 48 grid.</b> Stroke 4. One teal body, off-white details, small solid parts navy. No text inside, no other companies' logos.</p></figure>
+      <figure><div class="cell g24"><svg class="icon"><use href="#line-cart"/></svg></div><p><b>Line, 24 grid.</b> Use a 2 px stroke. In two-tone icons, use teal for one part, like the wheels on this cart.</p></figure>
+      <figure><div class="cell g48"><svg class="icon"><use href="#sign-cart"/></svg></div><p><b>Sign, 48 grid.</b> Use a 4 px stroke. The basket has a teal fill in two-tone icons. In one colour, keep the outline and leave the basket empty.</p></figure>
     </div>
   </div>
 </section>
@@ -702,15 +714,37 @@
 <footer><div class="wrap"><span>ShopClass design language</span><span>Logo and mark: CC BY-ND, use as supplied.</span></div></footer>
 
 <script>
-  const bar = document.querySelector('.icon-bar'), code = document.getElementById('tone-code');
+  const icons = document.getElementById('icons');
+  const bar = icons.querySelector('.icon-bar');
+  const note = document.getElementById('tone-note');
+  const lightNote = note.querySelector('.in-light').textContent;
+  const darkNote = note.querySelector('.in-dark').textContent;
+  function previewIcons() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const tone = bar.querySelector('[aria-pressed="true"]').dataset.tone;
+    const compare = tone === 'invert';
+    const mono = tone === 'mono';
+    const preview = compare ? (dark ? 'light' : 'navy') : 'page';
+    icons.dataset.preview = preview;
+    icons.querySelectorAll('svg').forEach(svg => {
+      svg.classList.toggle('mono', mono);
+      svg.classList.toggle('invert', preview === 'navy');
+    });
+    const sample = icons.querySelector('.lines svg').getAttribute('class');
+    document.getElementById('tone-code').textContent = `class="${sample}"`;
+    if (mono) note.textContent = 'One-colour icons inherit the text colour. The shapes keep their outlines.';
+    else if (preview === 'light') note.textContent = 'Light theme preview. ' + lightNote;
+    else if (preview === 'navy') note.textContent = 'On a navy panel, use the invert class. ' + darkNote;
+    else note.textContent = dark ? darkNote : lightNote;
+  }
   bar.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    const tone = b.dataset.tone;
-    document.querySelectorAll('.icon-grid svg').forEach(s => { s.classList.remove('mono', 'invert'); if (tone) s.classList.add(tone); });
-    document.querySelectorAll('.icon-grid').forEach(g => g.classList.toggle('is-dark', tone === 'invert'));
-    code.textContent = tone ? `class="icon ${tone}"` : 'class="icon"';
+    const button = e.target.closest('button');
+    if (!button) return;
+    bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    previewIcons();
   });
+  new MutationObserver(previewIcons).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  previewIcons();
   document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));

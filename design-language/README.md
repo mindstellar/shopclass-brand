@@ -80,7 +80,9 @@ Pairs that pass:
 - Navy on teal 5.0:1, so a teal button has **navy** text.
 - White on teal is 3.0:1. It fails, so it is not allowed.
 
-The page is about 80% off-white and white, 15% navy and 5% teal. Coral appears at most once on a screen.
+Use about 80% off-white and white with 15% navy in light mode. In dark mode, use about
+80% deep navy and navy with 15% off-white. Allow about 4% for teal and up to 1% for a
+single coral mark per screen.
 Mixes such as a rule on navy are `color-mix()` of two tokens, never a new hex.
 
 ### Dark mode
@@ -281,13 +283,13 @@ Each icon has three tones. **One class on the `<svg>` switches them**:
 - **Two-tone:** navy lines; teal for the line icon's key part and the sign's body; off-white details; coral only for "new" (the dot of "alert") and "here" (the pin of "area", "pin", "places"). Spots may carry one coral part: the pin on the map, the gauge's needle, the pencil that changes the theme.
 - **One colour:** the text colour. A body keeps its outline; a detail on it stays as a line or a dot, so the icon keeps its meaning. Use it inside text, buttons and dense UI.
 - **On navy:** off-white lines, navy details.
-- **Dark mode:** two-tone draws off-white lines, a teal body and navy details by itself; nothing to add on the page.
+- **Dark mode** uses off-white outlines and navy details automatically. The specimen offers **On light** to preview the light theme. On a light page, **On navy** shows the `.invert` class on a navy panel.
 
 Drawing rules for new icons:
 
 1. Live area: ink stays 1/16 of the grid in from each edge (1.5 on the 24 grid, 3 on the 48 grid).
 2. Corners inside an icon use radius 1 to 3 on the 24 grid.
-3. A sign has a teal body. Details on it are off-white. Small solid parts are navy. A line icon has one teal part; plain controls (chevrons, close, menu, plus, minus, play, pause) stay one colour.
+3. A sign has a teal body. In light mode, use navy outlines and off-white details. In dark mode, use off-white outlines and navy details. A line icon has one teal part; plain controls (chevrons, close, menu, plus, minus, play, pause) stay one colour.
 4. No text inside icons. No brand logos of other companies.
 5. A part that sits over another gets a halo (`{h}`), as in `file-tag` and `places`.
 6. Add the icon to `tools/build_icons.py` and run it. The build stops if a detail drops out in one colour, a colour is off the list for its tone, a sign has no teal (or a line icon no teal part), or ink leaves the live area. Then look at all three tones.
