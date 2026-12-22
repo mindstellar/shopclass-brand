@@ -468,6 +468,14 @@ SPOT = {
         '<path d="m21 87 8-10 9 10m-9-10v15q0 14 17 14" stroke="{h}" stroke-width="15"/>'
         '<path d="m17 88 10-12 10 12m-10-12v13q0 17 14 17m99-65v-7q0-13-13-13m3 12 10 12 10-12"/>'
     ),
+    'stack': (
+        '<rect x="40" y="14" width="112" height="30" rx="10" fill="{d}"/>'
+        '<path d="M56 29h1m11 0h1m11 0h1m18 0h34"/>'
+        '<rect x="28" y="50" width="112" height="30" rx="10" fill="{b}"/>'
+        '<path d="M48 65h46" stroke="{e}"/>'
+        '<rect x="16" y="86" width="112" height="30" rx="10" fill="{d}"/>'
+        '<path d="M34 101h14m12 0h14m12 0h14"/>'
+    ),
 }
 SPOT_SIZE, SPOT_STROKE = (168, 128), 5.4
 
