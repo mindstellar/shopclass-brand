@@ -476,6 +476,16 @@ SPOT = {
         '<rect x="16" y="86" width="112" height="30" rx="10" fill="{d}"/>'
         '<path d="M34 101h14m12 0h14m12 0h14"/>'
     ),
+    'downsize': (  # three servers that get smaller, for a story about lower server cost
+        '<path d="M12 112H156"/>'
+        '<rect x="18" y="14" width="36" height="98" rx="9" fill="{d}"/>'
+        '<path d="M30 32h12M30 50h12M30 68h12"/>'
+        '<rect x="66" y="42" width="36" height="70" rx="9" fill="{d}"/>'
+        '<path d="M78 60h12M78 78h12"/>'
+        '<rect x="114" y="70" width="36" height="42" rx="9" fill="{b}"/>'
+        '<path d="M126 88h12" stroke="{e}"/>'
+        '<path d="M72 20q42-4 58 30m-12-7 13 9 7-14"/>'
+    ),
 }
 SPOT_SIZE, SPOT_STROKE = (168, 128), 5.4
 

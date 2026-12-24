@@ -296,7 +296,7 @@ Drawing rules for new icons:
 
 A page can recolour a sign's parts through its custom properties (`--icon-body`, `--icon-detail`, `--icon-detail-line`), for example a navy tag body with teal stripes, or an off-white chat bubble.
 
-Pack today: 73 line icons, 58 signs, 8 spots. The specimen shows the line icons and signs, in all three tones.
+Pack today: 73 line icons, 58 signs, 10 spots. The specimen shows the line icons and signs, in all three tones.
 
 Every icon on a page comes from the pack. The only drawings outside it are the hero stage and the
 tour signs, which animate pack drawings.
