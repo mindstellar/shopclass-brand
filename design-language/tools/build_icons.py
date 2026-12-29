@@ -486,6 +486,15 @@ SPOT = {
         '<path d="M126 88h12" stroke="{e}"/>'
         '<path d="M72 20q42-4 58 30m-12-7 13 9 7-14"/>'
     ),
+    'shop-upgrade': (  # an old shop, and the same shop one step higher, for a story about an upgrade
+        '<path d="M10 112h72V88h76"/>'
+        '<path d="M24 82v30h38V82" fill="{d}"/>'
+        '<path d="M16 80 23 64q2-4 7-4h26q5 0 7 4l7 16q0 9-9 9t-9-6q0 6-9 6t-9-6q0 6-9 6t-9-9Z" fill="{d}"/>'
+        '<path d="M100 48v40h46V48" fill="{d}"/>'
+        '<path d="M90 45 99 25q2-5 8-5h32q6 0 8 5l9 20q0 11-11 11t-11-8q0 8-11 8t-11-8q0 8-11 8t-11-11Z" fill="{b}"/>'
+        '<path d="M117 88V74h12v14"/>'
+        '<path d="M34 46q2-26 38-28m-11-10 12 10-11 11"/>'
+    ),
 }
 SPOT_SIZE, SPOT_STROKE = (168, 128), 5.4
 
